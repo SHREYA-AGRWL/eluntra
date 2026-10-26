@@ -1,14 +1,15 @@
-import { useEffect, useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
+import indianInstitutions from "./data/indianInstitutions.json";
 import { supabase } from "./supabase";
 import Auth from "./Auth";
 import "./App.css";
 
 const NAV_ITEMS = [
-  { id: "overview", label: "Overview", icon: "⌂" },
-  { id: "discover", label: "Discover Students", icon: "◎" },
-  { id: "projects", label: "Projects", icon: "▤" },
-  { id: "connections", label: "Connections", icon: "♧" },
-  { id: "messages", label: "Messages", icon: "✉" },
+  { id: "overview", label: "Overview", icon: "âŒ‚" },
+  { id: "discover", label: "Discover Students", icon: "â—Ž" },
+  { id: "projects", label: "Projects", icon: "â–¤" },
+  { id: "connections", label: "Connections", icon: "â™§" },
+  { id: "messages", label: "Messages", icon: "âœ‰" },
 ];
 
 const SKILL_OPTIONS = [
@@ -196,7 +197,7 @@ function EmptyState({ title, description }) {
       }}
     >
       <div style={{ fontSize: 34, marginBottom: 12 }}>
-        ✦
+        âœ¦
       </div>
       <h3 style={{ margin: "0 0 8px" }}>{title}</h3>
       <p style={{ ...styles.muted, maxWidth: 440, margin: "0 auto" }}>
@@ -274,7 +275,7 @@ function StudentCard({
           </h3>
           <p style={{ ...styles.muted, margin: 0 }}>
             {student.branch || "Branch not specified"}
-            {student.year ? ` · Year ${student.year}` : ""}
+            {student.year ? ` Â· Year ${student.year}` : ""}
           </p>
         </div>
       </div>
@@ -1787,18 +1788,29 @@ export default function App() {
                       </Field>
 
                       <Field label="College or university">
-                        <input
-                          style={styles.input}
-                          value={profile.college}
-                          onChange={(event) =>
-                            setProfile({
-                              ...profile,
-                              college: event.target.value,
-                            })
-                          }
-                          placeholder="Your college"
-                        />
-                      </Field>
+  <input
+    style={styles.input}
+    list="skillsync-institutions"
+    value={profile.college}
+    onChange={(event) =>
+      setProfile({
+        ...profile,
+        college: event.target.value,
+      })
+    }
+    placeholder="Search your college or university"
+    required
+  />
+
+  <datalist id="skillsync-institutions">
+    {indianInstitutions.map((institution) => (
+      <option
+        key={`${institution.name}-${institution.city}`}
+        value={institution.name}
+      />
+    ))}
+  </datalist>
+</Field>
 
                       <Field label="Branch or department">
                         <input
@@ -1814,25 +1826,29 @@ export default function App() {
                         />
                       </Field>
 
-                      <Field label="Academic year">
-                        <select
-                          style={styles.input}
-                          value={profile.year}
-                          onChange={(event) =>
-                            setProfile({
-                              ...profile,
-                              year: event.target.value,
-                            })
-                          }
-                        >
-                          <option value="">Select year</option>
-                          <option value="1">First year</option>
-                          <option value="2">Second year</option>
-                          <option value="3">Third year</option>
-                          <option value="4">Fourth year</option>
-                          <option value="5">Fifth year or above</option>
-                        </select>
-                      </Field>
+                      <Field label="Academic status">
+  <select
+    style={styles.input}
+    value={profile.year}
+    onChange={(event) =>
+      setProfile({
+        ...profile,
+        year: event.target.value,
+      })
+    }
+    required
+  >
+    <option value="">Select academic status</option>
+    <option value="1">First year</option>
+    <option value="2">Second year</option>
+    <option value="3">Third year</option>
+    <option value="4">Fourth year</option>
+    <option value="Postgraduate">Postgraduate</option>
+    <option value="Researcher">Researcher</option>
+    <option value="Professor">Professor</option>
+    <option value="Alumni">Alumni</option>
+  </select>
+</Field>
 
                       <Field label="Availability">
                         <select
@@ -2093,7 +2109,7 @@ export default function App() {
                 <p style={styles.muted}>
                   {selectedStudent.branch || "Branch not specified"}
                   {selectedStudent.year
-                    ? ` · Year ${selectedStudent.year}`
+                    ? ` Â· Year ${selectedStudent.year}`
                     : ""}
                 </p>
 
