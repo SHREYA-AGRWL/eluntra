@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "./supabase";
 import Auth from "./Auth";
@@ -126,14 +125,18 @@ const styles = {
   },
 };
 
+// FIX: every Button defaults to type="button" so it can never submit a form
+// by accident. Pass type="submit" explicitly where a real submit is wanted.
 function Button({
   children,
   variant = "primary",
+  type = "button",
   style = {},
   ...props
 }) {
   return (
     <button
+      type={type}
       {...props}
       style={{
         ...(variant === "secondary"
@@ -596,6 +599,14 @@ export default function App() {
   async function saveProfile(event) {
     event?.preventDefault();
 
+    // FIX: saving is only allowed from the final step (Interests). Anything
+    // else that triggers a submit (Enter key in a field, a stray submit
+    // button) is ignored instead of saving and closing the form.
+    if (profileStep !== 3) return;
+
+    // FIX: ignore a second call while a save is already in flight.
+    if (saving) return;
+
     if (!session?.user?.id) {
       setToast("Please sign in first.");
       return;
@@ -848,7 +859,7 @@ export default function App() {
   }, [students, connectionRequests, session?.user?.id]);
 
   // Part 3 continues here: messaging effects and the page JSX.
-  
+
   // Load messages for the selected conversation.
   useEffect(() => {
     if (!session?.user?.id || !activeChat?.id) {
@@ -1064,6 +1075,7 @@ export default function App() {
                 return (
                   <button
                     key={item.id}
+                    type="button"
                     onClick={() => navigateTo(item.id)}
                     style={{
                       display: "flex",
@@ -1548,6 +1560,7 @@ export default function App() {
                     {connectedStudents.map((student) => (
                       <button
                         key={student.id}
+                        type="button"
                         onClick={() => openChat(student)}
                         style={{
                           border: 0,
@@ -1675,7 +1688,7 @@ export default function App() {
               </div>
             </section>
           )}
-          
+
           {showProfileForm && (
             <div
               style={{
@@ -1747,7 +1760,13 @@ export default function App() {
                   ))}
                 </div>
 
-                <form onSubmit={saveProfile}>
+                
+<form
+  onSubmit={(event) => {
+    event.preventDefault();
+  }}
+>
+
                   {profileStep === 1 && (
                     <div style={{ display: "grid", gap: 16 }}>
                       <h3>Academic details</h3>
@@ -1966,6 +1985,7 @@ export default function App() {
                     }}
                   >
                     <Button
+                      key="profile-back"
                       type="button"
                       variant="secondary"
                       disabled={profileStep === 1 || saving}
@@ -1976,8 +1996,19 @@ export default function App() {
                       Back
                     </Button>
 
+                    {/*
+                      FIX (root cause): Continue and Save used to be two
+                      <Button> elements in the same spot of a ternary, so
+                      React reused ONE <button> DOM node and just flipped its
+                      type from "button" to "submit" while the Step 2 click
+                      was still being processed. The browser then submitted
+                      the form. Distinct keys force React to create a
+                      separate DOM node for each, so a Continue click can
+                      never turn into a submit.
+                    */}
                     {profileStep < 3 ? (
                       <Button
+                        key="profile-continue"
                         type="button"
                         onClick={() => {
                           if (profileStep === 1 && !profile.name.trim()) {
@@ -1993,9 +2024,16 @@ export default function App() {
                         Continue
                       </Button>
                     ) : (
-                      <Button type="submit" disabled={saving}>
-                        {saving ? "Saving..." : "Save profile"}
-                      </Button>
+                      
+<Button
+  key="profile-save"
+  type="button"
+  disabled={saving}
+  onClick={() => saveProfile()}
+>
+  {saving ? "Saving..." : "Save profile"}
+</Button>
+
                     )}
                   </div>
                 </form>
