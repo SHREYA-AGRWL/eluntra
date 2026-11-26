@@ -5,11 +5,11 @@ import Auth from "./Auth";
 import "./App.css";
 
 const NAV_ITEMS = [
-  { id: "overview", label: "Overview", icon: "âŒ‚" },
-  { id: "discover", label: "Discover Students", icon: "â—Ž" },
-  { id: "projects", label: "Projects", icon: "â–¤" },
-  { id: "connections", label: "Connections", icon: "â™§" },
-  { id: "messages", label: "Messages", icon: "âœ‰" },
+  { id: "overview", label: "Overview", icon: "⌂" },
+  { id: "discover", label: "Discover Students", icon: "◎" },
+  { id: "projects", label: "Projects", icon: "▤" },
+  { id: "connections", label: "Connections", icon: "♧" },
+  { id: "messages", label: "Messages", icon: "✉" },
 ];
 
 const SKILL_OPTIONS = [
@@ -197,7 +197,6 @@ function EmptyState({ title, description }) {
       }}
     >
       <div style={{ fontSize: 34, marginBottom: 12 }}>
-        âœ¦
       </div>
       <h3 style={{ margin: "0 0 8px" }}>{title}</h3>
       <p style={{ ...styles.muted, maxWidth: 440, margin: "0 auto" }}>
@@ -273,10 +272,12 @@ function StudentCard({
           <h3 style={{ margin: "0 0 4px", overflowWrap: "anywhere" }}>
             {student.name || "Student"}
           </h3>
-          <p style={{ ...styles.muted, margin: 0 }}>
-            {student.branch || "Branch not specified"}
-            {student.year ? ` Â· Year ${student.year}` : ""}
-          </p>
+          
+        <p style={{ ...styles.muted, margin: 0 }}>
+          {student.branch || "Branch not specified"}
+          {student.year ? ` · Year ${student.year}` : ""}
+        </p>
+
         </div>
       </div>
 
@@ -2109,7 +2110,7 @@ export default function App() {
                 <p style={styles.muted}>
                   {selectedStudent.branch || "Branch not specified"}
                   {selectedStudent.year
-                    ? ` Â· Year ${selectedStudent.year}`
+                    ? `Year ${selectedStudent.year}`
                     : ""}
                 </p>
 
