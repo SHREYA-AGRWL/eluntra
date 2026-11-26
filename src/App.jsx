@@ -392,6 +392,9 @@ function StudentCard({
 export default function App() {
   const [session, setSession] = useState(null);
   const [sessionLoading, setSessionLoading] = useState(true);
+  const [verification, setVerification] = useState(null);
+  const [verificationLoading, setVerificationLoading] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   const [profile, setProfile] = useState(EMPTY_PROFILE);
   const [profileExists, setProfileExists] = useState(false);
@@ -456,6 +459,51 @@ export default function App() {
     };
   }, []);
 
+  // Load the signed-in user's verification status and admin role.
+  useEffect(() => {
+    if (!session?.user?.id) {
+      setVerification(null);
+      setVerificationLoading(false);
+      setIsAdmin(false);
+      return;
+    }
+
+    let cancelled = false;
+
+    async function loadVerification() {
+      setVerificationLoading(true);
+      setVerification(null);
+
+      const admin =
+        session.user.app_metadata?.role === "admin";
+
+      setIsAdmin(admin);
+
+      const { data, error } = await supabase
+        .from("student_verifications")
+        .select("*")
+        .eq("user_id", session.user.id)
+        .maybeSingle();
+
+      if (cancelled) return;
+
+      if (error) {
+        console.error("Verification loading failed:", error.message);
+        setToast(`Couldn't load verification: ${error.message}`);
+      } else {
+        setVerification(data || null);
+      }
+
+      setVerificationLoading(false);
+    }
+
+    loadVerification();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [session?.user?.id, session?.user?.app_metadata?.role]);
+
   // Load the signed-in user's profile.
   useEffect(() => {
     if (!session?.user?.id) {
@@ -509,8 +557,17 @@ export default function App() {
   }, [session?.user?.id]);
 
   // Load discoverable profiles.
+  // Load discoverable profiles only for approved students and admins.
   useEffect(() => {
     if (!session?.user?.id) {
+      setStudents([]);
+      setStudentsLoading(false);
+      return;
+    }
+
+    if (verificationLoading) return;
+
+    if (!isAdmin && verification?.status !== "approved") {
       setStudents([]);
       setStudentsLoading(false);
       return;
@@ -547,11 +604,25 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, [session?.user?.id]);
-
+  }, [
+    session?.user?.id,
+    verificationLoading,
+    verification?.status,
+    isAdmin,
+  ]);
   // Load incoming and outgoing connection requests.
+
+  // Load connection requests only for approved students and admins.
   useEffect(() => {
     if (!session?.user?.id) {
+      setConnectionRequests([]);
+      setConnectionsLoading(false);
+      return;
+    }
+
+    if (verificationLoading) return;
+
+    if (!isAdmin && verification?.status !== "approved") {
       setConnectionRequests([]);
       setConnectionsLoading(false);
       return;
@@ -587,7 +658,13 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, [session?.user?.id]);
+  }, [
+    session?.user?.id,
+    verificationLoading,
+    verification?.status,
+    isAdmin,
+  ]);
+
 
   // Auto-dismiss notifications.
   useEffect(() => {
@@ -626,7 +703,7 @@ export default function App() {
       name: profile.name.trim(),
       college: profile.college.trim(),
       branch: profile.branch.trim(),
-      year: profile.year ? Number(profile.year) : null,
+      year: profile.year || null,
       skills: profile.skills,
       interests: profile.interests,
       availability: profile.availability || "Flexible",
@@ -676,6 +753,16 @@ export default function App() {
   async function sendConnectionRequest(receiverId) {
     if (!session?.user?.id || !receiverId) return;
 
+    if (verificationLoading) {
+      setToast("Please wait while your verification status loads.");
+      return;
+    }
+
+    if (!isAdmin && verification?.status !== "approved") {
+      setToast("Only verified students can send connection requests.");
+      return;
+    }
+
     const existing = connectionRequests.find(
       (request) =>
         (request.sender_id === session.user.id &&
@@ -721,8 +808,22 @@ export default function App() {
   }
 
   // Accept or reject an incoming request.
+  
+  // Accept or reject an incoming request.
   async function respondToConnectionRequest(requestId, status) {
-    if (!["accepted", "rejected"].includes(status)) return;
+    if (verificationLoading) {
+      setToast("Please wait while your verification status loads.");
+      return;
+    }
+
+    if (!isAdmin && verification?.status !== "approved") {
+      setToast("Only verified students can manage connection requests.");
+      return;
+    }
+
+    if (!session?.user?.id || !["accepted", "rejected"].includes(status)) {
+      return;
+    }
 
     const request = connectionRequests.find(
       (item) => item.id === requestId
@@ -730,7 +831,7 @@ export default function App() {
 
     if (
       !request ||
-      request.receiver_id !== session?.user?.id ||
+      request.receiver_id !== session.user.id ||
       request.status !== "pending"
     ) {
       setToast("This request cannot be updated.");
@@ -767,104 +868,18 @@ export default function App() {
       setConnectionActionLoading("");
     }
   }
-
-  function toggleArrayValue(field, value) {
-    setProfile((current) => {
-      const values = current[field] || [];
-      const updated = values.includes(value)
-        ? values.filter((item) => item !== value)
-        : [...values, value];
-
-      return { ...current, [field]: updated };
-    });
-  }
-
-  async function signOut() {
-    const { error } = await supabase.auth.signOut();
-
-    if (error) {
-      setToast(`Couldn't sign out: ${error.message}`);
-    } else {
-      setActiveSection("overview");
-      setActiveChat(null);
-      setToast("Signed out.");
-    }
-  }
-
-  const branches = useMemo(
-    () =>
-      [...new Set(students.map((student) => student.branch).filter(Boolean))]
-        .sort(),
-    [students]
-  );
-
-  const years = useMemo(
-    () =>
-      [
-        ...new Set(
-          students
-            .map((student) => student.year)
-            .filter((year) => year !== null && year !== undefined && year !== "")
-            .map(String)
-        ),
-      ].sort(),
-    [students]
-  );
-
-  const filteredStudents = useMemo(() => {
-    const query = search.trim().toLowerCase();
-
-    return students.filter((student) => {
-      if (student.id === session?.user?.id) return false;
-
-      const text = [
-        student.name,
-        student.college,
-        student.branch,
-        student.year,
-        ...(student.skills || []),
-        ...(student.interests || []),
-      ]
-        .filter(Boolean)
-        .join(" ")
-        .toLowerCase();
-
-      return (
-        (!query || text.includes(query)) &&
-        (branchFilter === "All branches" ||
-          student.branch === branchFilter) &&
-        (yearFilter === "All years" ||
-          String(student.year) === yearFilter)
-      );
-    });
-  }, [students, search, branchFilter, yearFilter, session?.user?.id]);
-
-  const connectedStudents = useMemo(() => {
-    if (!session?.user?.id) return [];
-
-    const ids = new Set(
-      connectionRequests
-        .filter(
-          (request) =>
-            request.status === "accepted" &&
-            (request.sender_id === session.user.id ||
-              request.receiver_id === session.user.id)
-        )
-        .map((request) =>
-          request.sender_id === session.user.id
-            ? request.receiver_id
-            : request.sender_id
-        )
-    );
-
-    return students.filter((student) => ids.has(student.id));
-  }, [students, connectionRequests, session?.user?.id]);
-
   // Part 3 continues here: messaging effects and the page JSX.
 
   // Load messages for the selected conversation.
+  
+  // Load messages only for approved students and admins.
   useEffect(() => {
-    if (!session?.user?.id || !activeChat?.id) {
+    if (
+      !session?.user?.id ||
+      !activeChat?.id ||
+      verificationLoading ||
+      (!isAdmin && verification?.status !== "approved")
+    ) {
       setMessages([]);
       setMessagesError("");
       setMessagesLoading(false);
@@ -939,10 +954,27 @@ export default function App() {
       cancelled = true;
       supabase.removeChannel(channel);
     };
-  }, [session?.user?.id, activeChat?.id]);
+  }, [
+    session?.user?.id,
+    activeChat?.id,
+    verificationLoading,
+    verification?.status,
+    isAdmin,
+  ]);
+
 
   async function sendMessage(event) {
     event.preventDefault();
+
+    if (verificationLoading) {
+      setMessagesError("Please wait while your verification status loads.");
+    return;
+    }
+
+  if (!isAdmin && verification?.status !== "approved") {
+    setMessagesError("Only verified students can send messages.");
+    return;
+  }
 
     const content = messageDraft.trim();
 
@@ -997,17 +1029,46 @@ export default function App() {
   }
 
   function openChat(student) {
-    setActiveChat(student);
-    setActiveSection("messages");
-    setSelectedStudent(null);
-    setMessageDraft("");
-    setMessagesError("");
+  if (verificationLoading) {
+    setToast("Please wait while your verification status loads.");
+    return;
   }
 
-  function navigateTo(section) {
-    setActiveSection(section);
-    setSelectedStudent(null);
+  if (!isAdmin && verification?.status !== "approved") {
+    setToast("Please get your student verification approved first.");
+    return;
   }
+
+  setActiveChat(student);
+  setActiveSection("messages");
+  setSelectedStudent(null);
+  setMessageDraft("");
+  setMessagesError("");
+}
+
+  function navigateTo(section) {
+  const restrictedSections = [
+    "discover",
+    "projects",
+    "connections",
+    "messages",
+  ];
+
+  if (restrictedSections.includes(section)) {
+    if (verificationLoading) {
+      setToast("Please wait while your verification status loads.");
+      return;
+    }
+
+    if (!isAdmin && verification?.status !== "approved") {
+      setToast("Please get your student verification approved first.");
+      return;
+    }
+  }
+
+  setActiveSection(section);
+  setSelectedStudent(null);
+}
 
   const pageTitle =
     NAV_ITEMS.find((item) => item.id === activeSection)?.label ||
