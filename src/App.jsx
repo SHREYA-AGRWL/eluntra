@@ -1,15 +1,66 @@
-﻿import { useEffect, useMemo, useState } from "react";
+﻿import { useCallback, useEffect, useMemo, useState } from "react";
 import indianInstitutions from "./data/indianInstitutions.json";
 import { supabase } from "./supabase";
 import Auth from "./Auth";
+import { Avatar, BrandLogo } from "./components/BrandLogo";
+import {
+  ArrowRightIcon,
+  CloseIcon,
+  CompassIcon,
+  EditIcon,
+  FolderIcon,
+  GraduationCapIcon,
+  HomeIcon,
+  LockIcon,
+  LogOutIcon,
+  MenuIcon,
+  MessageIcon,
+  SearchIcon,
+  ShieldCheckIcon,
+  SparklesIcon,
+  UsersIcon,
+} from "./components/Icons";
+import MessagesView from "./components/MessagesView";
+import ProfileWizardModal from "./components/ProfileWizardModal";
+import StudentCard, { formatAcademicStatus } from "./components/StudentCard";
+import StudentProfileModal from "./components/StudentProfileModal";
+import {
+  EmptyState,
+  StudentSkeletonGrid,
+  VerificationBanner,
+} from "./components/UiStates";
 import "./App.css";
 
 const NAV_ITEMS = [
-  { id: "overview", label: "Overview", icon: "⌂" },
-  { id: "discover", label: "Discover Students", icon: "◎" },
-  { id: "projects", label: "Projects", icon: "▤" },
-  { id: "connections", label: "Connections", icon: "♧" },
-  { id: "messages", label: "Messages", icon: "✉" },
+  { id: "overview", label: "Overview", shortLabel: "Home", icon: HomeIcon },
+  {
+    id: "discover",
+    label: "Discover Students",
+    shortLabel: "Discover",
+    icon: CompassIcon,
+    restricted: true,
+  },
+  {
+    id: "projects",
+    label: "Projects",
+    shortLabel: "Projects",
+    icon: FolderIcon,
+    restricted: true,
+  },
+  {
+    id: "connections",
+    label: "Connections",
+    shortLabel: "Network",
+    icon: UsersIcon,
+    restricted: true,
+  },
+  {
+    id: "messages",
+    label: "Messages",
+    shortLabel: "Chat",
+    icon: MessageIcon,
+    restricted: true,
+  },
 ];
 
 const SKILL_OPTIONS = [
@@ -51,6 +102,50 @@ const INTEREST_OPTIONS = [
   "Data Science",
 ];
 
+const QUICK_DISCOVER_SKILLS = [
+  "React",
+  "Python",
+  "UI/UX Design",
+  "Machine Learning",
+  "Node.js",
+  "Figma",
+  "Cloud Computing",
+  "Cybersecurity",
+];
+
+const PROJECT_TRACKS = [
+  {
+    title: "Hackathon Squads",
+    query: "Hackathons",
+    description: "Find fast builders, designers, and presenters ready for weekend sprints.",
+  },
+  {
+    title: "AI & ML Builds",
+    query: "Machine Learning",
+    description: "Pair Python and model specialists with frontend and product talent.",
+  },
+  {
+    title: "Startup Prototypes",
+    query: "Startups",
+    description: "Meet entrepreneurial peers exploring early-stage campus products.",
+  },
+  {
+    title: "Design & Frontend",
+    query: "UI/UX Design",
+    description: "Connect Figma designers with React and web engineering partners.",
+  },
+  {
+    title: "Open Source & Cloud",
+    query: "Open Source",
+    description: "Collaborate on developer tools, backend APIs, and cloud infrastructure.",
+  },
+  {
+    title: "Academic Research",
+    query: "Research",
+    description: "Team up with peers interested in papers, labs, and data analysis.",
+  },
+];
+
 const EMPTY_PROFILE = {
   name: "",
   college: "",
@@ -60,334 +155,6 @@ const EMPTY_PROFILE = {
   interests: [],
   availability: "Flexible",
 };
-
-const styles = {
-  page: {
-    minHeight: "100vh",
-    background: "#f7f8fc",
-    color: "#20243a",
-    fontFamily: "Inter, system-ui, sans-serif",
-  },
-  sidebar: {
-    width: 240,
-    minWidth: 240,
-    background: "#fff",
-    borderRight: "1px solid #e9eaf2",
-    padding: 24,
-    boxSizing: "border-box",
-    display: "flex",
-    flexDirection: "column",
-    gap: 24,
-  },
-  main: {
-    flex: 1,
-    minWidth: 0,
-    padding: 32,
-  },
-  card: {
-    background: "#fff",
-    border: "1px solid #e8eaf2",
-    borderRadius: 16,
-    padding: 20,
-    boxSizing: "border-box",
-  },
-  input: {
-    width: "100%",
-    padding: "12px 14px",
-    borderRadius: 10,
-    border: "1px solid #dfe2ec",
-    fontSize: 14,
-    boxSizing: "border-box",
-    background: "#fff",
-    color: "#20243a",
-  },
-  primary: {
-    background: "#c8f169",
-    color: "#35452a",
-    border: 0,
-    borderRadius: 10,
-    padding: "11px 16px",
-    fontWeight: 650,
-    cursor: "pointer",
-  },
-  secondary: {
-    background: "#f0f5e8",
-    color: "#35452a",
-    border: "1px solid #dce8cd",
-    borderRadius: 10,
-    padding: "10px 14px",
-    fontWeight: 600,
-    cursor: "pointer",
-  },
-  muted: {
-    color: "#777e91",
-    fontSize: 13,
-    lineHeight: 1.6,
-  },
-};
-
-// FIX: every Button defaults to type="button" so it can never submit a form
-// by accident. Pass type="submit" explicitly where a real submit is wanted.
-function Button({
-  children,
-  variant = "primary",
-  type = "button",
-  style = {},
-  ...props
-}) {
-  return (
-    <button
-      type={type}
-      {...props}
-      style={{
-        ...(variant === "secondary"
-          ? styles.secondary
-          : styles.primary),
-        ...style,
-      }}
-    >
-      {children}
-    </button>
-  );
-}
-
-function Field({ label, children }) {
-  return (
-    <label
-      style={{
-        display: "grid",
-        gap: 8,
-        minWidth: 0,
-      }}
-    >
-      <span style={{ fontSize: 13, fontWeight: 650 }}>
-        {label}
-      </span>
-      {children}
-    </label>
-  );
-}
-
-function Tag({ children }) {
-  return (
-    <span
-      style={{
-        display: "inline-block",
-        background: "#f0f5e8",
-        color: "#35452a",
-        border: "1px solid #dce8cd",
-        borderRadius: 20,
-        padding: "5px 10px",
-        fontSize: 12,
-        fontWeight: 600,
-      }}
-    >
-      {children}
-    </span>
-  );
-}
-
-function EmptyState({ title, description }) {
-  return (
-    <div
-      style={{
-        ...styles.card,
-        textAlign: "center",
-        padding: "40px 24px",
-      }}
-    >
-      <div style={{ fontSize: 34, marginBottom: 12 }}>
-      </div>
-      <h3 style={{ margin: "0 0 8px" }}>{title}</h3>
-      <p style={{ ...styles.muted, maxWidth: 440, margin: "0 auto" }}>
-        {description}
-      </p>
-    </div>
-  );
-}
-
-function StudentCard({
-  student,
-  currentUserId,
-  connectionRequests,
-  connectionActionLoading,
-  onConnect,
-  onViewProfile,
-  onMessage,
-}) {
-  const connection = connectionRequests.find(
-    (request) =>
-      (request.sender_id === currentUserId &&
-        request.receiver_id === student.id) ||
-      (request.sender_id === student.id &&
-        request.receiver_id === currentUserId)
-  );
-
-  const status = !connection
-    ? "none"
-    : connection.status === "accepted"
-      ? "connected"
-      : connection.status === "pending"
-        ? connection.sender_id === currentUserId
-          ? "sent"
-          : "received"
-        : "declined";
-
-  const initials = (student.name || "Student")
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join("")
-    .toUpperCase();
-
-  return (
-    <article
-      style={{
-        ...styles.card,
-        display: "flex",
-        flexDirection: "column",
-        gap: 14,
-        minWidth: 0,
-      }}
-    >
-      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        <div
-          style={{
-            width: 48,
-            height: 48,
-            minWidth: 48,
-            borderRadius: 15,
-            display: "grid",
-            placeItems: "center",
-            background: "#ece9ff",
-            color: "#5141a5",
-            fontWeight: 750,
-          }}
-        >
-          {initials}
-        </div>
-
-        <div style={{ minWidth: 0 }}>
-          <h3 style={{ margin: "0 0 4px", overflowWrap: "anywhere" }}>
-            {student.name || "Student"}
-          </h3>
-          
-        <p style={{ ...styles.muted, margin: 0 }}>
-          {student.branch || "Branch not specified"}
-          {student.year ? ` · Year ${student.year}` : ""}
-        </p>
-
-        </div>
-      </div>
-
-      <div>
-        <strong style={{ fontSize: 13 }}>College</strong>
-        <p style={{ ...styles.muted, margin: "5px 0 0" }}>
-          {student.college || "Not specified"}
-        </p>
-      </div>
-
-      <div>
-        <strong style={{ fontSize: 13 }}>Skills</strong>
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            gap: 6,
-            marginTop: 8,
-          }}
-        >
-          {student.skills?.length ? (
-            student.skills.slice(0, 5).map((skill) => (
-              <Tag key={skill}>{skill}</Tag>
-            ))
-          ) : (
-            <span style={styles.muted}>No skills added yet</span>
-          )}
-        </div>
-      </div>
-
-      <div>
-        <strong style={{ fontSize: 13 }}>Interests</strong>
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            gap: 6,
-            marginTop: 8,
-          }}
-        >
-          {student.interests?.length ? (
-            student.interests.slice(0, 4).map((interest) => (
-              <Tag key={interest}>{interest}</Tag>
-            ))
-          ) : (
-            <span style={styles.muted}>No interests added yet</span>
-          )}
-        </div>
-      </div>
-
-      <p style={{ ...styles.muted, margin: 0 }}>
-        Availability: {student.availability || "Flexible"}
-      </p>
-
-      <div
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          gap: 8,
-          marginTop: "auto",
-        }}
-      >
-        <Button
-          variant="secondary"
-          onClick={() => onViewProfile(student)}
-        >
-          View profile
-        </Button>
-
-        {status === "none" && (
-          <Button
-            disabled={connectionActionLoading === student.id}
-            onClick={() => onConnect(student.id)}
-          >
-            {connectionActionLoading === student.id
-              ? "Sending..."
-              : "Connect"}
-          </Button>
-        )}
-
-        {status === "sent" && (
-          <Button variant="secondary" disabled>
-            Request pending
-          </Button>
-        )}
-
-        {status === "received" && (
-          <Button variant="secondary" disabled>
-            Incoming request
-          </Button>
-        )}
-
-        {status === "connected" && (
-          <Button
-            variant="secondary"
-            onClick={() => onMessage(student)}
-          >
-            Message
-          </Button>
-        )}
-
-        {status === "declined" && (
-          <Button variant="secondary" disabled>
-            Request declined
-          </Button>
-        )}
-      </div>
-    </article>
-  );
-}
 
 export default function App() {
   const [session, setSession] = useState(null);
@@ -402,6 +169,7 @@ export default function App() {
   const [saving, setSaving] = useState(false);
 
   const [activeSection, setActiveSection] = useState("overview");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [students, setStudents] = useState([]);
   const [studentsLoading, setStudentsLoading] = useState(false);
   const [studentsError, setStudentsError] = useState("");
@@ -409,6 +177,8 @@ export default function App() {
   const [search, setSearch] = useState("");
   const [branchFilter, setBranchFilter] = useState("All branches");
   const [yearFilter, setYearFilter] = useState("All years");
+  const [availabilityFilter, setAvailabilityFilter] = useState("All availability");
+  const [skillFilter, setSkillFilter] = useState("All skills");
 
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [showProfileForm, setShowProfileForm] = useState(false);
@@ -418,6 +188,7 @@ export default function App() {
   const [connectionRequests, setConnectionRequests] = useState([]);
   const [connectionsLoading, setConnectionsLoading] = useState(false);
   const [connectionActionLoading, setConnectionActionLoading] = useState("");
+  const [connectionsTab, setConnectionsTab] = useState("all");
 
   const [activeChat, setActiveChat] = useState(null);
   const [messages, setMessages] = useState([]);
@@ -474,9 +245,7 @@ export default function App() {
       setVerificationLoading(true);
       setVerification(null);
 
-      const admin =
-        session.user.app_metadata?.role === "admin";
-
+      const admin = session.user.app_metadata?.role === "admin";
       setIsAdmin(admin);
 
       const { data, error } = await supabase
@@ -556,7 +325,6 @@ export default function App() {
     };
   }, [session?.user?.id]);
 
-  // Load discoverable profiles.
   // Load discoverable profiles only for approved students and admins.
   useEffect(() => {
     if (!session?.user?.id) {
@@ -610,7 +378,6 @@ export default function App() {
     verification?.status,
     isAdmin,
   ]);
-  // Load incoming and outgoing connection requests.
 
   // Load connection requests only for approved students and admins.
   useEffect(() => {
@@ -665,7 +432,6 @@ export default function App() {
     isAdmin,
   ]);
 
-
   // Auto-dismiss notifications.
   useEffect(() => {
     if (!toast) return undefined;
@@ -678,12 +444,7 @@ export default function App() {
   async function saveProfile(event) {
     event?.preventDefault();
 
-    // FIX: saving is only allowed from the final step (Interests). Anything
-    // else that triggers a submit (Enter key in a field, a stray submit
-    // button) is ignored instead of saving and closing the form.
     if (profileStep !== 3) return;
-
-    // FIX: ignore a second call while a save is already in flight.
     if (saving) return;
 
     if (!session?.user?.id) {
@@ -733,14 +494,16 @@ export default function App() {
       setProfileStep(1);
       setToast("Profile saved successfully!");
 
-      const { data: refreshed, error: refreshError } = await supabase
-        .from("profiles")
-        .select(
-          "id, name, college, branch, year, skills, interests, availability"
-        )
-        .order("name", { ascending: true });
+      if (isAdmin || verification?.status === "approved") {
+        const { data: refreshed, error: refreshError } = await supabase
+          .from("profiles")
+          .select(
+            "id, name, college, branch, year, skills, interests, availability"
+          )
+          .order("name", { ascending: true });
 
-      if (!refreshError) setStudents(refreshed || []);
+        if (!refreshError) setStudents(refreshed || []);
+      }
     } catch (error) {
       console.error("Profile save failed:", error);
       setToast(`Couldn't save profile: ${error.message}`);
@@ -808,8 +571,6 @@ export default function App() {
   }
 
   // Accept or reject an incoming request.
-  
-  // Accept or reject an incoming request.
   async function respondToConnectionRequest(requestId, status) {
     if (verificationLoading) {
       setToast("Please wait while your verification status loads.");
@@ -825,9 +586,7 @@ export default function App() {
       return;
     }
 
-    const request = connectionRequests.find(
-      (item) => item.id === requestId
-    );
+    const request = connectionRequests.find((item) => item.id === requestId);
 
     if (
       !request ||
@@ -868,10 +627,162 @@ export default function App() {
       setConnectionActionLoading("");
     }
   }
-  // Part 3 continues here: messaging effects and the page JSX.
 
-  // Load messages for the selected conversation.
-  
+  function toggleArrayValue(field, value) {
+    setProfile((current) => {
+      const values = current[field] || [];
+      const updated = values.includes(value)
+        ? values.filter((item) => item !== value)
+        : [...values, value];
+
+      return { ...current, [field]: updated };
+    });
+  }
+
+  async function signOut() {
+    const { error } = await supabase.auth.signOut();
+
+    if (error) {
+      setToast(`Couldn't sign out: ${error.message}`);
+    } else {
+      setActiveSection("overview");
+      setActiveChat(null);
+      setMobileMenuOpen(false);
+      setToast("Signed out.");
+    }
+  }
+
+  const branches = useMemo(
+    () =>
+      [
+        ...new Set(students.map((student) => student.branch).filter(Boolean)),
+      ].sort(),
+    [students]
+  );
+
+  const years = useMemo(
+    () =>
+      [
+        ...new Set(
+          students
+            .map((student) => student.year)
+            .filter(
+              (year) => year !== null && year !== undefined && year !== ""
+            )
+            .map(String)
+        ),
+      ].sort(),
+    [students]
+  );
+
+  const otherStudents = useMemo(
+    () => students.filter((student) => student.id !== session?.user?.id),
+    [students, session?.user?.id]
+  );
+
+  const filteredStudents = useMemo(() => {
+    const query = search.trim().toLowerCase();
+
+    return otherStudents.filter((student) => {
+      const text = [
+        student.name,
+        student.college,
+        student.branch,
+        student.year,
+        ...(student.skills || []),
+        ...(student.interests || []),
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+
+      const matchesSkill =
+        skillFilter === "All skills" ||
+        (Array.isArray(student.skills) &&
+          student.skills.includes(skillFilter));
+
+      const matchesAvailability =
+        availabilityFilter === "All availability" ||
+        (student.availability || "Flexible") === availabilityFilter;
+
+      return (
+        (!query || text.includes(query)) &&
+        (branchFilter === "All branches" || student.branch === branchFilter) &&
+        (yearFilter === "All years" || String(student.year) === yearFilter) &&
+        matchesSkill &&
+        matchesAvailability
+      );
+    });
+  }, [
+    otherStudents,
+    search,
+    branchFilter,
+    yearFilter,
+    skillFilter,
+    availabilityFilter,
+  ]);
+
+  const connectedStudents = useMemo(() => {
+    if (!session?.user?.id) return [];
+
+    const ids = new Set(
+      connectionRequests
+        .filter(
+          (request) =>
+            request.status === "accepted" &&
+            (request.sender_id === session.user.id ||
+              request.receiver_id === session.user.id)
+        )
+        .map((request) =>
+          request.sender_id === session.user.id
+            ? request.receiver_id
+            : request.sender_id
+        )
+    );
+
+    return students.filter((student) => ids.has(student.id));
+  }, [students, connectionRequests, session?.user?.id]);
+
+  const incomingRequests = useMemo(
+    () =>
+      connectionRequests.filter(
+        (request) =>
+          request.receiver_id === session?.user?.id &&
+          request.status === "pending"
+      ),
+    [connectionRequests, session?.user?.id]
+  );
+
+  const sentRequests = useMemo(
+    () =>
+      connectionRequests.filter(
+        (request) =>
+          request.sender_id === session?.user?.id &&
+          request.status === "pending"
+      ),
+    [connectionRequests, session?.user?.id]
+  );
+
+  const suggestedStudents = useMemo(() => {
+    const mySkills = new Set(profile.skills || []);
+    const myInterests = new Set(profile.interests || []);
+
+    return [...otherStudents]
+      .sort((a, b) => {
+        const score = (s) => {
+          const overlapSkills = (s.skills || []).filter((k) =>
+            mySkills.has(k)
+          ).length;
+          const overlapInterests = (s.interests || []).filter((k) =>
+            myInterests.has(k)
+          ).length;
+          return overlapInterests * 2 + overlapSkills;
+        };
+        return score(b) - score(a);
+      })
+      .slice(0, 6);
+  }, [otherStudents, profile.skills, profile.interests]);
+
   // Load messages only for approved students and admins.
   useEffect(() => {
     if (
@@ -962,19 +873,18 @@ export default function App() {
     isAdmin,
   ]);
 
-
   async function sendMessage(event) {
     event.preventDefault();
 
     if (verificationLoading) {
       setMessagesError("Please wait while your verification status loads.");
-    return;
+      return;
     }
 
-  if (!isAdmin && verification?.status !== "approved") {
-    setMessagesError("Only verified students can send messages.");
-    return;
-  }
+    if (!isAdmin && verification?.status !== "approved") {
+      setMessagesError("Only verified students can send messages.");
+      return;
+    }
 
     const content = messageDraft.trim();
 
@@ -1029,32 +939,6 @@ export default function App() {
   }
 
   function openChat(student) {
-  if (verificationLoading) {
-    setToast("Please wait while your verification status loads.");
-    return;
-  }
-
-  if (!isAdmin && verification?.status !== "approved") {
-    setToast("Please get your student verification approved first.");
-    return;
-  }
-
-  setActiveChat(student);
-  setActiveSection("messages");
-  setSelectedStudent(null);
-  setMessageDraft("");
-  setMessagesError("");
-}
-
-  function navigateTo(section) {
-  const restrictedSections = [
-    "discover",
-    "projects",
-    "connections",
-    "messages",
-  ];
-
-  if (restrictedSections.includes(section)) {
     if (verificationLoading) {
       setToast("Please wait while your verification status loads.");
       return;
@@ -1064,27 +948,126 @@ export default function App() {
       setToast("Please get your student verification approved first.");
       return;
     }
+
+    setActiveChat(student);
+    setActiveSection("messages");
+    setSelectedStudent(null);
+    setMobileMenuOpen(false);
+    setMessageDraft("");
+    setMessagesError("");
   }
 
-  setActiveSection(section);
-  setSelectedStudent(null);
-}
+  const navigateTo = useCallback(
+    (section) => {
+      const restrictedSections = [
+        "discover",
+        "projects",
+        "connections",
+        "messages",
+      ];
+
+      if (restrictedSections.includes(section)) {
+        if (verificationLoading) {
+          setToast("Please wait while your verification status loads.");
+          return;
+        }
+
+        if (!isAdmin && verification?.status !== "approved") {
+          setToast("Please get your student verification approved first.");
+          return;
+        }
+      }
+
+      setActiveSection(section);
+      setSelectedStudent(null);
+      setMobileMenuOpen(false);
+    },
+    [verificationLoading, isAdmin, verification?.status]
+  );
+
+  function exploreWithQuery({ queryText = "", skill = "All skills" }) {
+    if (verificationLoading) {
+      setToast("Please wait while your verification status loads.");
+      return;
+    }
+    if (!isAdmin && verification?.status !== "approved") {
+      setToast("Please get your student verification approved first.");
+      return;
+    }
+    setSearch(queryText);
+    setSkillFilter(skill);
+    setBranchFilter("All branches");
+    setYearFilter("All years");
+    setAvailabilityFilter("All availability");
+    setActiveSection("discover");
+    setSelectedStudent(null);
+    setMobileMenuOpen(false);
+  }
+
+  function resetDiscoverFilters() {
+    setSearch("");
+    setBranchFilter("All branches");
+    setYearFilter("All years");
+    setAvailabilityFilter("All availability");
+    setSkillFilter("All skills");
+  }
+
+  const hasActiveFilters =
+    Boolean(search.trim()) ||
+    branchFilter !== "All branches" ||
+    yearFilter !== "All years" ||
+    availabilityFilter !== "All availability" ||
+    skillFilter !== "All skills";
+
+  const canAccessNetwork =
+    !verificationLoading && (isAdmin || verification?.status === "approved");
 
   const pageTitle =
-    NAV_ITEMS.find((item) => item.id === activeSection)?.label ||
-    "Overview";
+    NAV_ITEMS.find((item) => item.id === activeSection)?.label || "Overview";
+
+  const verificationBadge = verificationLoading ? (
+    <span className="status-pill status-pending">Checking status...</span>
+  ) : isAdmin ? (
+    <span className="status-pill status-admin">
+      <span className="status-pill-dot" />
+      Admin access
+    </span>
+  ) : verification?.status === "approved" ? (
+    <span className="status-pill status-approved">
+      <span className="status-pill-dot" />
+      Verified student
+    </span>
+  ) : verification?.status === "rejected" ? (
+    <span className="status-pill status-rejected">
+      <span className="status-pill-dot" />
+      Verification rejected
+    </span>
+  ) : (
+    <span className="status-pill status-pending">
+      <span className="status-pill-dot" />
+      {verification?.status === "pending"
+        ? "Pending verification"
+        : "Unverified"}
+    </span>
+  );
 
   if (sessionLoading) {
     return (
       <div
         style={{
-          ...styles.page,
+          minHeight: "100vh",
           display: "grid",
           placeItems: "center",
           padding: 24,
+          background: "var(--bg)",
         }}
       >
-        <div style={styles.card}>Loading SkillSync...</div>
+        <div className="card" style={{ display: "grid", gap: 14, justifyItems: "center", padding: "32px 40px" }}>
+          <BrandLogo showTagline={false} />
+          <p style={{ color: "var(--muted)", fontSize: "0.9rem" }}>
+            Loading your workspace...
+          </p>
+        </div>
       </div>
     );
   }
@@ -1094,254 +1077,497 @@ export default function App() {
   }
 
   return (
-    <div style={styles.page}>
-      <div
-        style={{
-          display: "flex",
-          minHeight: "100vh",
-          alignItems: "stretch",
-        }}
-      >
-        <aside style={styles.sidebar}>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 10,
-              fontSize: 22,
-              fontWeight: 850,
-            }}
+    <div className="app-shell">
+      {mobileMenuOpen && (
+        <button
+          type="button"
+          className="sidebar-scrim"
+          aria-label="Close navigation menu"
+          onClick={() => setMobileMenuOpen(false)}
+        />
+      )}
+
+      <aside className={`app-sidebar ${mobileMenuOpen ? "is-open" : ""}`}>
+        <div className="sidebar-top">
+          <BrandLogo dark showTagline={false} />
+          <button
+            type="button"
+            className="sidebar-close-btn"
+            aria-label="Close navigation menu"
+            onClick={() => setMobileMenuOpen(false)}
           >
-            <span
-              style={{
-                display: "grid",
-                placeItems: "center",
-                width: 38,
-                height: 38,
-                borderRadius: 12,
-                background: "#c8f169",
-                color: "#35452a",
+            <CloseIcon size={17} />
+          </button>
+        </div>
+
+        <p className="sidebar-group-label">Workspace</p>
+
+        <nav className="sidebar-nav" aria-label="Main navigation">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const active = activeSection === item.id;
+            const locked = item.restricted && !canAccessNetwork;
+
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className={`sidebar-nav-btn ${active ? "is-active" : ""} ${
+                  locked ? "is-locked" : ""
+                }`}
+                onClick={() => navigateTo(item.id)}
+              >
+                <Icon size={18} />
+                <span>{item.label}</span>
+                {item.id === "connections" && incomingRequests.length > 0 && !locked && (
+                  <span className="sidebar-badge">{incomingRequests.length}</span>
+                )}
+                {locked && (
+                  <span className="sidebar-lock-icon" title="Requires verification">
+                    <LockIcon size={14} />
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </nav>
+
+        {!verificationLoading && !isAdmin && verification?.status !== "approved" && (
+          <div className="sidebar-verification-card">
+            <strong>
+              {verification?.status === "rejected"
+                ? "Verification rejected"
+                : "Verification pending"}
+            </strong>
+            <p>
+              Approved students can discover peers, connect, and message in real
+              time.
+            </p>
+          </div>
+        )}
+
+        <div className="sidebar-user-box">
+          <div className="sidebar-user-row">
+            <Avatar
+              name={profile.name || session.user.email || "Student"}
+              seed={session.user.id}
+              size={38}
+              radius={11}
+            />
+            <div className="sidebar-user-info">
+              <strong>
+                {profile.name || session.user.email || "Student"}
+              </strong>
+              <span>
+                {profile.branch || profile.college || "Complete your profile"}
+              </span>
+            </div>
+          </div>
+
+          <div className="sidebar-user-actions">
+            <button
+              type="button"
+              className="btn btn-ghost-dark btn-sm"
+              onClick={() => {
+                setProfileStep(1);
+                setShowProfileForm(true);
+                setMobileMenuOpen(false);
               }}
             >
-              S
-            </span>
-            SkillSync
-          </div>
-
-          <div>
-            <p style={styles.muted}>WORKSPACE</p>
-
-            <nav style={{ display: "grid", gap: 6 }}>
-              {NAV_ITEMS.map((item) => {
-                const active = activeSection === item.id;
-
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => navigateTo(item.id)}
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 12,
-                      width: "100%",
-                      padding: "12px 14px",
-                      textAlign: "left",
-                      border: 0,
-                      borderRadius: 10,
-                      cursor: "pointer",
-                      fontSize: 14,
-                      fontWeight: active ? 700 : 500,
-                      background: active ? "#f0f5e8" : "transparent",
-                      color: active ? "#35452a" : "#777e91",
-                    }}
-                  >
-                    <span>{item.icon}</span>
-                    {item.label}
-                  </button>
-                );
-              })}
-            </nav>
-          </div>
-
-          <div
-            style={{
-              ...styles.card,
-              marginTop: "auto",
-              padding: 14,
-            }}
-          >
-            <div style={{ fontWeight: 700 }}>
-              {profile.name || session.user.email || "Student"}
-            </div>
-            <p style={{ ...styles.muted, margin: "5px 0 12px" }}>
-              {profile.branch || "Complete your profile"}
-            </p>
-            <Button
-              variant="secondary"
-              style={{ width: "100%" }}
+              <EditIcon size={14} />
+              Profile
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost-dark btn-sm"
               onClick={signOut}
             >
+              <LogOutIcon size={14} />
               Sign out
-            </Button>
+            </button>
           </div>
-        </aside>
+        </div>
+      </aside>
 
-        <main style={styles.main}>
-          <header
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 16,
-              flexWrap: "wrap",
-              marginBottom: 28,
-            }}
-          >
-            <div>
-              <h1 style={{ margin: 0, fontSize: 28 }}>{pageTitle}</h1>
-              <p style={{ ...styles.muted, margin: "6px 0 0" }}>
-                Find collaborators. Share skills. Build together.
+      <div className="app-main">
+        <header className="app-topbar">
+          <div className="topbar-left">
+            <button
+              type="button"
+              className="topbar-menu-btn"
+              aria-label="Open navigation menu"
+              onClick={() => setMobileMenuOpen(true)}
+            >
+              <MenuIcon size={20} />
+            </button>
+
+            <div className="topbar-title-group">
+              <h1>{pageTitle}</h1>
+              <p className="topbar-subtitle">
+                Discover verified students, collaborate on projects, and build
+                together.
               </p>
             </div>
+          </div>
 
-            <Button
-              variant="secondary"
+          <div className="topbar-right">
+            {profile.college && (
+              <div className="campus-badge" title={profile.college}>
+                <GraduationCapIcon size={15} />
+                <span>{profile.college}</span>
+              </div>
+            )}
+
+            {verificationBadge}
+
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
               onClick={() => {
                 setProfileStep(1);
                 setShowProfileForm(true);
               }}
             >
+              <EditIcon size={14} />
               Edit profile
-            </Button>
-          </header>
+            </button>
+          </div>
+        </header>
 
+        <main className="app-content">
           {profileLoading && (
-            <div style={{ ...styles.card, marginBottom: 20 }}>
+            <div className="card" style={{ padding: "14px 18px", fontSize: "0.9rem", color: "var(--muted)" }}>
               Loading your profile...
             </div>
           )}
 
+          <VerificationBanner
+            verification={verification}
+            verificationLoading={verificationLoading}
+            isAdmin={isAdmin}
+            onEditProfile={() => {
+              setProfileStep(1);
+              setShowProfileForm(true);
+            }}
+          />
+
+          {/* ==================== OVERVIEW ==================== */}
           {activeSection === "overview" && (
-            <section style={{ display: "grid", gap: 24 }}>
-              <div
-                style={{
-                  ...styles.card,
-                  background: "#f0f5e8",
-                  padding: 28,
-                }}
-              >
-                <p style={{ ...styles.muted, marginTop: 0 }}>
-                  YOUR COMMUNITY STARTS HERE
-                </p>
-                <h2 style={{ fontSize: 26, margin: "8px 0" }}>
-                  Welcome, {profile.name || "student"}!
-                </h2>
-                <p style={{ ...styles.muted, marginBottom: 20 }}>
-                  Discover students with complementary skills and turn
-                  your ideas into projects.
-                </p>
-                <Button onClick={() => navigateTo("discover")}>
-                  Discover students
-                </Button>
-              </div>
+            <div className="animate-in" style={{ display: "grid", gap: 22 }}>
+              <section className="overview-hero">
+                <div className="overview-hero-copy">
+                  <div className="hero-kicker">
+                    <span className="hero-kicker-dot" />
+                    Your Campus Collaboration Hub
+                  </div>
+                  <h2>
+                    Welcome back, {profile.name || "student"}
+                  </h2>
+                  <p>
+                    {canAccessNetwork
+                      ? "Browse verified students across campuses, match on complementary skills, and turn ideas into active collaborations."
+                      : "Keep your academic profile updated while your verification status is reviewed."}
+                  </p>
+                  <div className="overview-hero-actions">
+                    <button
+                      type="button"
+                      className="btn btn-lime"
+                      onClick={() => navigateTo("discover")}
+                    >
+                      Discover students
+                      <ArrowRightIcon size={15} />
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-ghost-dark"
+                      onClick={() => {
+                        setProfileStep(1);
+                        setShowProfileForm(true);
+                      }}
+                    >
+                      Update skills &amp; interests
+                    </button>
+                  </div>
+                </div>
 
-              <div>
-                <h2>Suggested collaborators</h2>
+                <div className="overview-hero-panel">
+                  <div className="overview-hero-panel-row">
+                    <span>Academic status</span>
+                    <strong>
+                      {formatAcademicStatus(profile.year) || "Not set"}
+                    </strong>
+                  </div>
+                  <div className="overview-hero-panel-row">
+                    <span>Availability</span>
+                    <strong>{profile.availability || "Flexible"}</strong>
+                  </div>
+                  <div className="overview-hero-panel-row">
+                    <span>Skills listed</span>
+                    <strong>{profile.skills.length}</strong>
+                  </div>
+                  <div className="overview-hero-panel-row">
+                    <span>Active connections</span>
+                    <strong>{connectedStudents.length}</strong>
+                  </div>
+                </div>
+              </section>
 
-                {studentsLoading ? (
-                  <div style={styles.card}>Loading students...</div>
+              <section className="kpi-grid" aria-label="Workspace metrics">
+                <div className="kpi-card">
+                  <div className="kpi-icon tone-green">
+                    <UsersIcon size={20} />
+                  </div>
+                  <div className="kpi-meta">
+                    <strong>{connectedStudents.length}</strong>
+                    <span>Connected peers</span>
+                  </div>
+                </div>
+
+                <div className="kpi-card">
+                  <div className="kpi-icon tone-amber">
+                    <SparklesIcon size={20} />
+                  </div>
+                  <div className="kpi-meta">
+                    <strong>{incomingRequests.length}</strong>
+                    <span>Incoming requests</span>
+                  </div>
+                </div>
+
+                <div className="kpi-card">
+                  <div className="kpi-icon tone-blue">
+                    <CompassIcon size={20} />
+                  </div>
+                  <div className="kpi-meta">
+                    <strong>{otherStudents.length}</strong>
+                    <span>Discoverable students</span>
+                  </div>
+                </div>
+
+                <div className="kpi-card">
+                  <div className="kpi-icon tone-plum">
+                    <ShieldCheckIcon size={20} />
+                  </div>
+                  <div className="kpi-meta">
+                    <strong>{profile.skills.length}</strong>
+                    <span>Skills showcased</span>
+                  </div>
+                </div>
+              </section>
+
+              <section className="quick-skills-card">
+                <div>
+                  <strong style={{ fontSize: "0.95rem" }}>
+                    Jump straight into skill discovery
+                  </strong>
+                  <p style={{ color: "var(--muted)", fontSize: "0.82rem", marginTop: 2 }}>
+                    Pick a skill to filter verified collaborators immediately.
+                  </p>
+                </div>
+                <div className="quick-skills-chips">
+                  {QUICK_DISCOVER_SKILLS.map((skill) => (
+                    <button
+                      key={skill}
+                      type="button"
+                      className="filter-pill"
+                      onClick={() => exploreWithQuery({ skill })}
+                    >
+                      {skill}
+                    </button>
+                  ))}
+                </div>
+              </section>
+
+              <section style={{ display: "grid", gap: 16 }}>
+                <div className="section-bar">
+                  <div>
+                    <h2>Suggested collaborators</h2>
+                    <p>
+                      Verified students ordered by overlapping interests and
+                      complementary skills.
+                    </p>
+                  </div>
+                  {canAccessNetwork && (
+                    <button
+                      type="button"
+                      className="link-btn"
+                      onClick={() => navigateTo("discover")}
+                    >
+                      Browse all students <ArrowRightIcon size={14} />
+                    </button>
+                  )}
+                </div>
+
+                {!canAccessNetwork ? (
+                  <EmptyState
+                    icon={<LockIcon size={24} />}
+                    title="Student discovery unlocks after verification"
+                    description="Once your student verification is approved, suggested collaborators and the full student marketplace will appear here."
+                  />
+                ) : studentsLoading ? (
+                  <StudentSkeletonGrid count={3} />
                 ) : studentsError ? (
                   <EmptyState
                     title="Couldn't load students"
                     description={studentsError}
                   />
-                ) : students.filter(
-                    (student) => student.id !== session.user.id
-                  ).length === 0 ? (
+                ) : suggestedStudents.length === 0 ? (
                   <EmptyState
                     title="You're among the first!"
-                    description="Other students will appear here when they create profiles."
+                    description="Other verified students will appear here as soon as their profiles are ready."
                   />
                 ) : (
-                  <div
-                    style={{
-                      display: "grid",
-                      gridTemplateColumns:
-                        "repeat(auto-fit, minmax(min(100%, 250px), 1fr))",
-                      gap: 16,
-                    }}
-                  >
-                    {students
-                      .filter(
-                        (student) => student.id !== session.user.id
-                      )
-                      .slice(0, 3)
-                      .map((student) => (
-                        <StudentCard
-                          key={student.id}
-                          student={student}
-                          currentUserId={session.user.id}
-                          connectionRequests={connectionRequests}
-                          connectionActionLoading={connectionActionLoading}
-                          onConnect={sendConnectionRequest}
-                          onViewProfile={setSelectedStudent}
-                          onMessage={openChat}
-                        />
-                      ))}
+                  <div className="students-grid">
+                    {suggestedStudents.map((student) => (
+                      <StudentCard
+                        key={student.id}
+                        student={student}
+                        currentUserId={session.user.id}
+                        currentUserSkills={profile.skills}
+                        connectionRequests={connectionRequests}
+                        connectionActionLoading={connectionActionLoading}
+                        onConnect={sendConnectionRequest}
+                        onViewProfile={setSelectedStudent}
+                        onMessage={openChat}
+                        onOpenConnections={() => navigateTo("connections")}
+                      />
+                    ))}
                   </div>
                 )}
-              </div>
+              </section>
 
-              <div style={styles.card}>
-                <h3 style={{ marginTop: 0 }}>Your network</h3>
-                <p style={styles.muted}>
-                  {connectedStudents.length} connected student
-                  {connectedStudents.length === 1 ? "" : "s"}
-                </p>
-                <Button
-                  variant="secondary"
-                  onClick={() => navigateTo("connections")}
-                >
-                  View connections
-                </Button>
-              </div>
-            </section>
+              <section className="overview-two-col">
+                <div className="card" style={{ display: "grid", gap: 14 }}>
+                  <div className="section-bar">
+                    <div>
+                      <h3 style={{ fontSize: "1.1rem" }}>Your skill snapshot</h3>
+                      <p style={{ fontSize: "0.83rem" }}>
+                        Keep your profile crisp so collaborators know how you
+                        contribute.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => {
+                        setProfileStep(2);
+                        setShowProfileForm(true);
+                      }}
+                    >
+                      Edit skills
+                    </button>
+                  </div>
+                  <div className="tag-row">
+                    {profile.skills.length > 0 ? (
+                      profile.skills.map((skill) => (
+                        <span key={skill} className="tag tag-skill">
+                          {skill}
+                        </span>
+                      ))
+                    ) : (
+                      <p style={{ color: "var(--muted)", fontSize: "0.875rem" }}>
+                        No skills selected yet. Add skills to boost discovery.
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="card" style={{ display: "grid", gap: 14 }}>
+                  <div className="section-bar">
+                    <div>
+                      <h3 style={{ fontSize: "1.1rem" }}>Network activity</h3>
+                      <p style={{ fontSize: "0.83rem" }}>
+                        {incomingRequests.length > 0
+                          ? `You have ${incomingRequests.length} incoming request${
+                              incomingRequests.length === 1 ? "" : "s"
+                            } waiting.`
+                          : `${connectedStudents.length} active connection${
+                              connectedStudents.length === 1 ? "" : "s"
+                            } ready to collaborate.`}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => navigateTo("connections")}
+                    >
+                      Open network
+                    </button>
+                  </div>
+                  <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      onClick={() => navigateTo("messages")}
+                    >
+                      <MessageIcon size={14} />
+                      Open messages
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-tint btn-sm"
+                      onClick={() => navigateTo("projects")}
+                    >
+                      Explore project tracks
+                    </button>
+                  </div>
+                </div>
+              </section>
+            </div>
           )}
 
+          {/* ==================== DISCOVER STUDENTS ==================== */}
           {activeSection === "discover" && (
-            <section style={{ display: "grid", gap: 20 }}>
-              <div style={styles.card}>
-                <h2 style={{ marginTop: 0 }}>Find your people</h2>
-                <p style={styles.muted}>
-                  Search by name, college, branch, skills, or interests.
-                </p>
+            <div className="animate-in" style={{ display: "grid", gap: 20 }}>
+              <section className="discovery-toolbar">
+                <div className="section-bar">
+                  <div>
+                    <h2>Discover verified students</h2>
+                    <p>
+                      Search across colleges by skills, branch, academic status,
+                      or shared interests.
+                    </p>
+                  </div>
+                  {hasActiveFilters && (
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={resetDiscoverFilters}
+                    >
+                      Clear all filters
+                    </button>
+                  )}
+                </div>
 
-                <div
-                  style={{
-                    display: "grid",
-                    gridTemplateColumns:
-                      "repeat(auto-fit, minmax(180px, 1fr))",
-                    gap: 12,
-                    marginTop: 16,
-                  }}
-                >
-                  <Field label="Search students">
-                    <input
-                      style={styles.input}
-                      value={search}
-                      onChange={(event) => setSearch(event.target.value)}
-                      placeholder="e.g. Python, design..."
-                    />
-                  </Field>
+                <div className="discovery-controls">
+                  <label className="field">
+                    <span className="field-label">Search</span>
+                    <div className="search-input-wrap">
+                      <SearchIcon size={17} />
+                      <input
+                        className="input"
+                        value={search}
+                        onChange={(event) => setSearch(event.target.value)}
+                        placeholder="Name, college, React, AI, startups..."
+                      />
+                      {search && (
+                        <button
+                          type="button"
+                          className="search-clear-btn"
+                          onClick={() => setSearch("")}
+                          aria-label="Clear search"
+                        >
+                          <CloseIcon size={14} />
+                        </button>
+                      )}
+                    </div>
+                  </label>
 
-                  <Field label="Branch">
+                  <label className="field">
+                    <span className="field-label">Branch</span>
                     <select
-                      style={styles.input}
+                      className="select"
                       value={branchFilter}
-                      onChange={(event) =>
-                        setBranchFilter(event.target.value)
-                      }
+                      onChange={(event) => setBranchFilter(event.target.value)}
                     >
                       <option>All branches</option>
                       {branches.map((branch) => (
@@ -1350,29 +1576,85 @@ export default function App() {
                         </option>
                       ))}
                     </select>
-                  </Field>
+                  </label>
 
-                  <Field label="Academic year">
+                  <label className="field">
+                    <span className="field-label">Academic status</span>
                     <select
-                      style={styles.input}
+                      className="select"
                       value={yearFilter}
-                      onChange={(event) =>
-                        setYearFilter(event.target.value)
-                      }
+                      onChange={(event) => setYearFilter(event.target.value)}
                     >
                       <option>All years</option>
                       {years.map((year) => (
                         <option key={year} value={year}>
-                          Year {year}
+                          {formatAcademicStatus(year)}
                         </option>
                       ))}
                     </select>
-                  </Field>
+                  </label>
+
+                  <label className="field">
+                    <span className="field-label">Availability</span>
+                    <select
+                      className="select"
+                      value={availabilityFilter}
+                      onChange={(event) =>
+                        setAvailabilityFilter(event.target.value)
+                      }
+                    >
+                      <option>All availability</option>
+                      <option value="Flexible">Flexible</option>
+                      <option value="Weekdays">Weekdays</option>
+                      <option value="Weekends">Weekends</option>
+                      <option value="Evenings">Evenings</option>
+                    </select>
+                  </label>
                 </div>
-              </div>
+
+                <div className="quick-skills-chips" role="group" aria-label="Filter by skill">
+                  <button
+                    type="button"
+                    className={`filter-pill ${
+                      skillFilter === "All skills" ? "is-active" : ""
+                    }`}
+                    onClick={() => setSkillFilter("All skills")}
+                  >
+                    All skills
+                  </button>
+                  {QUICK_DISCOVER_SKILLS.map((skill) => (
+                    <button
+                      key={skill}
+                      type="button"
+                      className={`filter-pill ${
+                        skillFilter === skill ? "is-active" : ""
+                      }`}
+                      onClick={() =>
+                        setSkillFilter((cur) =>
+                          cur === skill ? "All skills" : skill
+                        )
+                      }
+                    >
+                      {skill}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="discovery-meta-row">
+                  <p className="results-count" aria-live="polite">
+                    Showing <strong>{filteredStudents.length}</strong> of{" "}
+                    {otherStudents.length} verified students
+                  </p>
+                  {profile.skills.length > 0 && (
+                    <span style={{ fontSize: "0.78rem", color: "var(--muted)" }}>
+                      Highlighted tags indicate skills you also share
+                    </span>
+                  )}
+                </div>
+              </section>
 
               {studentsLoading ? (
-                <div style={styles.card}>Loading student profiles...</div>
+                <StudentSkeletonGrid count={6} />
               ) : studentsError ? (
                 <EmptyState
                   title="Student discovery needs attention"
@@ -1380,139 +1662,337 @@ export default function App() {
                 />
               ) : filteredStudents.length === 0 ? (
                 <EmptyState
-                  title="No matching students"
-                  description="Try changing your search or filters."
+                  icon={<SearchIcon size={24} />}
+                  title="No matching students found"
+                  description="Try adjusting your search keywords, branch, or skill filters."
+                  action={
+                    hasActiveFilters ? (
+                      <button
+                        type="button"
+                        className="btn btn-primary"
+                        onClick={resetDiscoverFilters}
+                      >
+                        Reset filters
+                      </button>
+                    ) : null
+                  }
                 />
               ) : (
-                <div
-                  style={{
-                    display: "grid",
-                    gridTemplateColumns:
-                      "repeat(auto-fit, minmax(min(100%, 250px), 1fr))",
-                    gap: 16,
-                  }}
-                >
+                <div className="students-grid">
                   {filteredStudents.map((student) => (
                     <StudentCard
                       key={student.id}
                       student={student}
                       currentUserId={session.user.id}
+                      currentUserSkills={profile.skills}
                       connectionRequests={connectionRequests}
                       connectionActionLoading={connectionActionLoading}
                       onConnect={sendConnectionRequest}
                       onViewProfile={setSelectedStudent}
                       onMessage={openChat}
+                      onOpenConnections={() => navigateTo("connections")}
                     />
                   ))}
                 </div>
               )}
-            </section>
+            </div>
           )}
 
+          {/* ==================== PROJECTS ==================== */}
           {activeSection === "projects" && (
-            <section style={{ display: "grid", gap: 20 }}>
-              <div style={styles.card}>
-                <h2 style={{ marginTop: 0 }}>Build something together</h2>
-                <p style={styles.muted}>
-                  Find collaborators through student profiles, then use
-                  messaging to discuss project ideas.
-                </p>
-                <Button onClick={() => navigateTo("discover")}>
-                  Find collaborators
-                </Button>
-              </div>
-
-              <div style={styles.card}>
-                <h3 style={{ marginTop: 0 }}>Your skills</h3>
-                <div
-                  style={{
-                    display: "flex",
-                    flexWrap: "wrap",
-                    gap: 8,
-                  }}
-                >
-                  {profile.skills.length ? (
-                    profile.skills.map((skill) => (
-                      <Tag key={skill}>{skill}</Tag>
-                    ))
-                  ) : (
-                    <p style={styles.muted}>
-                      Add skills to your profile to help collaborators
-                      find you.
-                    </p>
-                  )}
+            <div className="animate-in" style={{ display: "grid", gap: 22 }}>
+              <section className="overview-hero">
+                <div className="overview-hero-copy">
+                  <div className="hero-kicker">
+                    <span className="hero-kicker-dot" />
+                    Team Formation &amp; Kickoff
+                  </div>
+                  <h2>Build projects with your SkillSync network</h2>
+                  <p>
+                    Find teammates with complementary skills in Discover,
+                    connect with them, and kick off your project build directly
+                    in Messages.
+                  </p>
+                  <div className="overview-hero-actions">
+                    <button
+                      type="button"
+                      className="btn btn-lime"
+                      onClick={() => navigateTo("discover")}
+                    >
+                      Find collaborators
+                      <ArrowRightIcon size={15} />
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-ghost-dark"
+                      onClick={() => navigateTo("messages")}
+                    >
+                      Open team chats
+                    </button>
+                  </div>
                 </div>
-              </div>
-            </section>
-          )}
 
-          {activeSection === "connections" && (
-            <section style={{ display: "grid", gap: 24 }}>
-              <div>
-                <h2>Incoming requests</h2>
+                <div className="overview-hero-panel">
+                  <div className="overview-hero-panel-row">
+                    <span>Your skills</span>
+                    <strong>{profile.skills.length}</strong>
+                  </div>
+                  <div className="overview-hero-panel-row">
+                    <span>Your interests</span>
+                    <strong>{profile.interests.length}</strong>
+                  </div>
+                  <div className="overview-hero-panel-row">
+                    <span>Ready connections</span>
+                    <strong>{connectedStudents.length}</strong>
+                  </div>
+                </div>
+              </section>
 
-                {connectionsLoading ? (
-                  <div style={styles.card}>Loading requests...</div>
-                ) : connectionRequests.filter(
-                    (request) =>
-                      request.receiver_id === session.user.id &&
-                      request.status === "pending"
-                  ).length === 0 ? (
+              <section className="overview-two-col">
+                <div className="card" style={{ display: "grid", gap: 14 }}>
+                  <div className="section-bar">
+                    <div>
+                      <h3 style={{ fontSize: "1.1rem" }}>Your project skills</h3>
+                      <p style={{ fontSize: "0.84rem" }}>
+                        Capabilities teammates can rely on when collaborating
+                        with you.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => {
+                        setProfileStep(2);
+                        setShowProfileForm(true);
+                      }}
+                    >
+                      Update
+                    </button>
+                  </div>
+                  <div className="tag-row">
+                    {profile.skills.length > 0 ? (
+                      profile.skills.map((skill) => (
+                        <span key={skill} className="tag tag-skill">
+                          {skill}
+                        </span>
+                      ))
+                    ) : (
+                      <p style={{ color: "var(--muted)", fontSize: "0.875rem" }}>
+                        Add skills to your profile to help collaborators find
+                        you.
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="card" style={{ display: "grid", gap: 14 }}>
+                  <div className="section-bar">
+                    <div>
+                      <h3 style={{ fontSize: "1.1rem" }}>
+                        Your project interests
+                      </h3>
+                      <p style={{ fontSize: "0.84rem" }}>
+                        Themes and goals you want to build around.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => {
+                        setProfileStep(3);
+                        setShowProfileForm(true);
+                      }}
+                    >
+                      Update
+                    </button>
+                  </div>
+                  <div className="tag-row">
+                    {profile.interests.length > 0 ? (
+                      profile.interests.map((interest) => (
+                        <span key={interest} className="tag tag-interest">
+                          {interest}
+                        </span>
+                      ))
+                    ) : (
+                      <p style={{ color: "var(--muted)", fontSize: "0.875rem" }}>
+                        Pick interests like Hackathons, Startups, or Open Source.
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </section>
+
+              <section style={{ display: "grid", gap: 14 }}>
+                <div className="section-bar">
+                  <div>
+                    <h2>Explore collaborators by project track</h2>
+                    <p>
+                      Select a track to jump straight to students matching that
+                      focus.
+                    </p>
+                  </div>
+                </div>
+                <div className="projects-tracks-grid">
+                  {PROJECT_TRACKS.map((track) => (
+                    <button
+                      key={track.title}
+                      type="button"
+                      className="track-card"
+                      onClick={() =>
+                        exploreWithQuery({ queryText: track.query })
+                      }
+                    >
+                      <span className="tag tag-match" style={{ width: "fit-content" }}>
+                        {track.query}
+                      </span>
+                      <h3>{track.title}</h3>
+                      <p>{track.description}</p>
+                      <span className="link-btn" style={{ marginTop: 4 }}>
+                        Find teammates <ArrowRightIcon size={14} />
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+
+              <section style={{ display: "grid", gap: 14 }}>
+                <div className="section-bar">
+                  <div>
+                    <h2>Connected teammates ready to message</h2>
+                    <p>
+                      Start a conversation with your accepted connections to
+                      scope and launch a project.
+                    </p>
+                  </div>
+                </div>
+
+                {connectedStudents.length === 0 ? (
                   <EmptyState
-                    title="No pending requests"
-                    description="New connection requests will appear here."
+                    icon={<UsersIcon size={24} />}
+                    title="No connected teammates yet"
+                    description="Send connection requests in Discover Students to assemble your project team."
+                    action={
+                      <button
+                        type="button"
+                        className="btn btn-primary"
+                        onClick={() => navigateTo("discover")}
+                      >
+                        Discover students
+                      </button>
+                    }
                   />
                 ) : (
-                  <div style={{ display: "grid", gap: 12 }}>
-                    {connectionRequests
-                      .filter(
-                        (request) =>
-                          request.receiver_id === session.user.id &&
-                          request.status === "pending"
-                      )
-                      .map((request) => {
+                  <div className="students-grid">
+                    {connectedStudents.map((student) => (
+                      <StudentCard
+                        key={student.id}
+                        student={student}
+                        currentUserId={session.user.id}
+                        currentUserSkills={profile.skills}
+                        connectionRequests={connectionRequests}
+                        connectionActionLoading={connectionActionLoading}
+                        onConnect={sendConnectionRequest}
+                        onViewProfile={setSelectedStudent}
+                        onMessage={openChat}
+                        onOpenConnections={() => navigateTo("connections")}
+                      />
+                    ))}
+                  </div>
+                )}
+              </section>
+            </div>
+          )}
+
+          {/* ==================== CONNECTIONS ==================== */}
+          {activeSection === "connections" && (
+            <div className="animate-in" style={{ display: "grid", gap: 22 }}>
+              <div className="section-bar">
+                <div>
+                  <h2>Manage your network</h2>
+                  <p>
+                    Review incoming invitations, track pending requests, and
+                    message accepted connections.
+                  </p>
+                </div>
+
+                <div className="connections-tabs" role="tablist" aria-label="Connection views">
+                  {[
+                    ["all", `All (${incomingRequests.length + sentRequests.length + connectedStudents.length})`],
+                    ["incoming", `Incoming (${incomingRequests.length})`],
+                    ["sent", `Sent (${sentRequests.length})`],
+                    ["connected", `Connected (${connectedStudents.length})`],
+                  ].map(([tabId, label]) => (
+                    <button
+                      key={tabId}
+                      type="button"
+                      role="tab"
+                      aria-selected={connectionsTab === tabId}
+                      className={`filter-pill ${
+                        connectionsTab === tabId ? "is-active" : ""
+                      }`}
+                      onClick={() => setConnectionsTab(tabId)}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {(connectionsTab === "all" || connectionsTab === "incoming") && (
+                <section style={{ display: "grid", gap: 12 }}>
+                  <h3 style={{ fontSize: "1.15rem" }}>
+                    Incoming requests ({incomingRequests.length})
+                  </h3>
+
+                  {connectionsLoading ? (
+                    <div className="card">Loading requests...</div>
+                  ) : incomingRequests.length === 0 ? (
+                    <EmptyState
+                      title="No pending incoming requests"
+                      description="When other verified students invite you to connect, they will appear here."
+                    />
+                  ) : (
+                    <div className="request-list">
+                      {incomingRequests.map((request) => {
                         const sender = students.find(
                           (student) => student.id === request.sender_id
                         );
-
                         return (
-                          <div
-                            key={request.id}
-                            style={{
-                              ...styles.card,
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "space-between",
-                              gap: 12,
-                              flexWrap: "wrap",
-                            }}
-                          >
-                            <div>
-                              <strong>{sender?.name || "Student"}</strong>
-                              <p style={{ ...styles.muted, margin: "5px 0 0" }}>
-                                {sender?.branch || "Branch not specified"}
-                              </p>
+                          <div key={request.id} className="request-row">
+                            <div className="request-person">
+                              <Avatar
+                                name={sender?.name || "Student"}
+                                seed={sender?.id || request.sender_id}
+                                size={44}
+                              />
+                              <div className="request-person-info">
+                                <strong>{sender?.name || "Student"}</strong>
+                                <p>
+                                  {[
+                                    sender?.branch,
+                                    formatAcademicStatus(sender?.year),
+                                    sender?.college,
+                                  ]
+                                    .filter(Boolean)
+                                    .join(" · ") || "Verified SkillSync student"}
+                                </p>
+                              </div>
                             </div>
 
-                            <div style={{ display: "flex", gap: 8 }}>
-                              <Button
-                                disabled={
-                                  connectionActionLoading === request.id
-                                }
-                                onClick={() =>
-                                  respondToConnectionRequest(
-                                    request.id,
-                                    "accepted"
-                                  )
-                                }
-                              >
-                                Accept
-                              </Button>
-                              <Button
-                                variant="secondary"
-                                disabled={
-                                  connectionActionLoading === request.id
-                                }
+                            <div className="request-actions">
+                              {sender && (
+                                <button
+                                  type="button"
+                                  className="btn btn-secondary btn-sm"
+                                  onClick={() => setSelectedStudent(sender)}
+                                >
+                                  View profile
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                className="btn btn-danger-soft btn-sm"
+                                disabled={connectionActionLoading === request.id}
                                 onClick={() =>
                                   respondToConnectionRequest(
                                     request.id,
@@ -1521,755 +2001,222 @@ export default function App() {
                                 }
                               >
                                 Reject
-                              </Button>
+                              </button>
+                              <button
+                                type="button"
+                                className="btn btn-primary btn-sm"
+                                disabled={connectionActionLoading === request.id}
+                                onClick={() =>
+                                  respondToConnectionRequest(
+                                    request.id,
+                                    "accepted"
+                                  )
+                                }
+                              >
+                                {connectionActionLoading === request.id
+                                  ? "Updating..."
+                                  : "Accept"}
+                              </button>
                             </div>
                           </div>
                         );
                       })}
-                  </div>
-                )}
-              </div>
+                    </div>
+                  )}
+                </section>
+              )}
 
-              <div>
-                <h2>Sent requests</h2>
-                {connectionRequests.filter(
-                  (request) =>
-                    request.sender_id === session.user.id &&
-                    request.status === "pending"
-                ).length === 0 ? (
-                  <p style={styles.muted}>You have no pending sent requests.</p>
-                ) : (
-                  <div style={{ display: "grid", gap: 12 }}>
-                    {connectionRequests
-                      .filter(
-                        (request) =>
-                          request.sender_id === session.user.id &&
-                          request.status === "pending"
-                      )
-                      .map((request) => {
+              {(connectionsTab === "all" || connectionsTab === "sent") && (
+                <section style={{ display: "grid", gap: 12 }}>
+                  <h3 style={{ fontSize: "1.15rem" }}>
+                    Sent requests ({sentRequests.length})
+                  </h3>
+
+                  {sentRequests.length === 0 ? (
+                    <div className="card" style={{ color: "var(--muted)", fontSize: "0.9rem" }}>
+                      You have no pending outgoing requests.
+                    </div>
+                  ) : (
+                    <div className="request-list">
+                      {sentRequests.map((request) => {
                         const recipient = students.find(
                           (student) => student.id === request.receiver_id
                         );
-
                         return (
-                          <div key={request.id} style={styles.card}>
-                            <strong>{recipient?.name || "Student"}</strong>
-                            <p style={styles.muted}>Request pending</p>
-                          </div>
-                        );
-                      })}
-                  </div>
-                )}
-              </div>
-
-              <div>
-                <h2>Accepted connections</h2>
-                {connectedStudents.length === 0 ? (
-                  <EmptyState
-                    title="Your network starts here"
-                    description="Discover students and connect with people who share your interests."
-                  />
-                ) : (
-                  <div
-                    style={{
-                      display: "grid",
-                      gridTemplateColumns:
-                        "repeat(auto-fit, minmax(min(100%, 250px), 1fr))",
-                      gap: 16,
-                    }}
-                  >
-                    {connectedStudents.map((student) => (
-                      <StudentCard
-                        key={student.id}
-                        student={student}
-                        currentUserId={session.user.id}
-                        connectionRequests={connectionRequests}
-                        connectionActionLoading={connectionActionLoading}
-                        onConnect={sendConnectionRequest}
-                        onViewProfile={setSelectedStudent}
-                        onMessage={openChat}
-                      />
-                    ))}
-                  </div>
-                )}
-              </div>
-            </section>
-          )}
-
-          {activeSection === "messages" && (
-            <section
-              style={{
-                ...styles.card,
-                display: "grid",
-                gridTemplateColumns: "minmax(180px, 0.8fr) minmax(0, 1.8fr)",
-                gap: 20,
-                minHeight: 520,
-              }}
-            >
-              <div
-                style={{
-                  borderRight: "1px solid #e8eaf2",
-                  paddingRight: 16,
-                }}
-              >
-                <h3 style={{ marginTop: 0 }}>Chats</h3>
-
-                {connectedStudents.length === 0 ? (
-                  <p style={styles.muted}>
-                    Accept a connection before starting a conversation.
-                  </p>
-                ) : (
-                  <div style={{ display: "grid", gap: 8 }}>
-                    {connectedStudents.map((student) => (
-                      <button
-                        key={student.id}
-                        type="button"
-                        onClick={() => openChat(student)}
-                        style={{
-                          border: 0,
-                          borderRadius: 10,
-                          padding: 12,
-                          textAlign: "left",
-                          cursor: "pointer",
-                          background:
-                            activeChat?.id === student.id
-                              ? "#f0f5e8"
-                              : "#fff",
-                        }}
-                      >
-                        <strong>{student.name || "Student"}</strong>
-                        <div style={styles.muted}>
-                          {student.branch || "Student"}
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <div style={{ minWidth: 0, display: "flex", flexDirection: "column" }}>
-                {!activeChat ? (
-                  <EmptyState
-                    title="Select a conversation"
-                    description="Choose one of your accepted connections to view messages."
-                  />
-                ) : (
-                  <>
-                    <h3 style={{ marginTop: 0 }}>
-                      {activeChat.name || "Student"}
-                    </h3>
-
-                    <div
-                      style={{
-                        flex: 1,
-                        minHeight: 280,
-                        maxHeight: 440,
-                        overflowY: "auto",
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: 10,
-                        padding: 8,
-                      }}
-                    >
-                      {messagesLoading && (
-                        <p style={styles.muted}>Loading messages...</p>
-                      )}
-
-                      {messagesError && (
-                        <p style={{ color: "#b42318", fontSize: 13 }}>
-                          {messagesError}
-                        </p>
-                      )}
-
-                      {!messagesLoading && messages.length === 0 && (
-                        <p style={styles.muted}>
-                          No messages yet. Say hello!
-                        </p>
-                      )}
-
-                      {messages.map((message) => {
-                        const ownMessage =
-                          message.sender_id === session.user.id;
-
-                        return (
-                          <div
-                            key={message.id}
-                            style={{
-                              alignSelf: ownMessage ? "flex-end" : "flex-start",
-                              maxWidth: "80%",
-                              background: ownMessage ? "#e8f5ce" : "#f2f3f8",
-                              padding: "10px 14px",
-                              borderRadius: 14,
-                              overflowWrap: "anywhere",
-                            }}
-                          >
-                            <div>{message.content}</div>
-                            <div
-                              style={{
-                                ...styles.muted,
-                                fontSize: 10,
-                                marginTop: 5,
-                              }}
-                            >
-                              {message.created_at
-                                ? new Date(message.created_at).toLocaleString()
-                                : ""}
+                          <div key={request.id} className="request-row">
+                            <div className="request-person">
+                              <Avatar
+                                name={recipient?.name || "Student"}
+                                seed={recipient?.id || request.receiver_id}
+                                size={42}
+                              />
+                              <div className="request-person-info">
+                                <strong>{recipient?.name || "Student"}</strong>
+                                <p>
+                                  {[recipient?.branch, recipient?.college]
+                                    .filter(Boolean)
+                                    .join(" · ") || "Request pending approval"}
+                                </p>
+                              </div>
+                            </div>
+                            <div className="request-actions">
+                              <span className="status-pill status-pending">
+                                <span className="status-pill-dot" />
+                                Pending
+                              </span>
+                              {recipient && (
+                                <button
+                                  type="button"
+                                  className="btn btn-secondary btn-sm"
+                                  onClick={() => setSelectedStudent(recipient)}
+                                >
+                                  View profile
+                                </button>
+                              )}
                             </div>
                           </div>
                         );
                       })}
                     </div>
-
-                    <form
-                      onSubmit={sendMessage}
-                      style={{
-                        display: "flex",
-                        gap: 8,
-                        marginTop: 16,
-                      }}
-                    >
-                      <input
-                        style={styles.input}
-                        value={messageDraft}
-                        onChange={(event) =>
-                          setMessageDraft(event.target.value)
-                        }
-                        placeholder="Write a message..."
-                        maxLength={4000}
-                      />
-                      <Button
-                        type="submit"
-                        disabled={
-                          messageSending || !messageDraft.trim()
-                        }
-                      >
-                        {messageSending ? "Sending..." : "Send"}
-                      </Button>
-                    </form>
-                  </>
-                )}
-              </div>
-            </section>
-          )}
-
-          {showProfileForm && (
-            <div
-              style={{
-                position: "fixed",
-                inset: 0,
-                zIndex: 1000,
-                background: "rgba(20, 24, 40, 0.55)",
-                display: "grid",
-                placeItems: "center",
-                padding: 16,
-                overflowY: "auto",
-              }}
-            >
-              <div
-                style={{
-                  ...styles.card,
-                  width: "min(100%, 620px)",
-                  maxHeight: "90vh",
-                  overflowY: "auto",
-                }}
-              >
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    gap: 12,
-                  }}
-                >
-                  <div>
-                    <h2 style={{ margin: 0 }}>Your profile</h2>
-                    <p style={styles.muted}>
-                      Step {profileStep} of 3
-                    </p>
-                  </div>
-
-                  {profileExists && (
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      onClick={() => {
-                        setShowProfileForm(false);
-                        setProfileStep(1);
-                      }}
-                    >
-                      Close
-                    </Button>
                   )}
-                </div>
+                </section>
+              )}
 
-                <div
-                  style={{
-                    display: "flex",
-                    gap: 8,
-                    margin: "16px 0 24px",
-                  }}
-                >
-                  {[1, 2, 3].map((step) => (
-                    <div
-                      key={step}
-                      style={{
-                        height: 5,
-                        flex: 1,
-                        borderRadius: 10,
-                        background:
-                          step <= profileStep ? "#c8f169" : "#e8eaf2",
-                      }}
-                    />
-                  ))}
-                </div>
+              {(connectionsTab === "all" || connectionsTab === "connected") && (
+                <section style={{ display: "grid", gap: 14 }}>
+                  <h3 style={{ fontSize: "1.15rem" }}>
+                    Accepted connections ({connectedStudents.length})
+                  </h3>
 
-                
-<form
-  onSubmit={(event) => {
-    event.preventDefault();
-  }}
->
-
-                  {profileStep === 1 && (
-                    <div style={{ display: "grid", gap: 16 }}>
-                      <h3>Academic details</h3>
-
-                      <Field label="Full name">
-                        <input
-                          style={styles.input}
-                          value={profile.name}
-                          onChange={(event) =>
-                            setProfile({
-                              ...profile,
-                              name: event.target.value,
-                            })
-                          }
-                          placeholder="Your full name"
-                          required
-                        />
-                      </Field>
-
-                      <Field label="College or university">
-  <input
-    style={styles.input}
-    list="skillsync-institutions"
-    value={profile.college}
-    onChange={(event) =>
-      setProfile({
-        ...profile,
-        college: event.target.value,
-      })
-    }
-    placeholder="Search your college or university"
-    required
-  />
-
-  <datalist id="skillsync-institutions">
-    {indianInstitutions.map((institution) => (
-      <option
-        key={`${institution.name}-${institution.city}`}
-        value={institution.name}
-      />
-    ))}
-  </datalist>
-</Field>
-
-                      <Field label="Branch or department">
-                        <input
-                          style={styles.input}
-                          value={profile.branch}
-                          onChange={(event) =>
-                            setProfile({
-                              ...profile,
-                              branch: event.target.value,
-                            })
-                          }
-                          placeholder="e.g. Computer Science"
-                        />
-                      </Field>
-
-                      <Field label="Academic status">
-  <select
-    style={styles.input}
-    value={profile.year}
-    onChange={(event) =>
-      setProfile({
-        ...profile,
-        year: event.target.value,
-      })
-    }
-    required
-  >
-    <option value="">Select academic status</option>
-    <option value="1">First year</option>
-    <option value="2">Second year</option>
-    <option value="3">Third year</option>
-    <option value="4">Fourth year</option>
-    <option value="Postgraduate">Postgraduate</option>
-    <option value="Researcher">Researcher</option>
-    <option value="Professor">Professor</option>
-    <option value="Alumni">Alumni</option>
-  </select>
-</Field>
-
-                      <Field label="Availability">
-                        <select
-                          style={styles.input}
-                          value={profile.availability}
-                          onChange={(event) =>
-                            setProfile({
-                              ...profile,
-                              availability: event.target.value,
-                            })
-                          }
+                  {connectedStudents.length === 0 ? (
+                    <EmptyState
+                      icon={<UsersIcon size={24} />}
+                      title="Your network starts here"
+                      description="Discover students and connect with peers who share your skills or project goals."
+                      action={
+                        <button
+                          type="button"
+                          className="btn btn-primary"
+                          onClick={() => navigateTo("discover")}
                         >
-                          <option value="Flexible">Flexible</option>
-                          <option value="Weekdays">Weekdays</option>
-                          <option value="Weekends">Weekends</option>
-                          <option value="Evenings">Evenings</option>
-                        </select>
-                      </Field>
-                    </div>
-                  )}
-
-                  {profileStep === 2 && (
-                    <div style={{ display: "grid", gap: 16 }}>
-                      <h3>What can you do?</h3>
-                      <p style={styles.muted}>
-                        Select the skills you want other students to see.
-                      </p>
-
-                      <div
-                        style={{
-                          display: "grid",
-                          gridTemplateColumns:
-                            "repeat(auto-fit, minmax(150px, 1fr))",
-                          gap: 10,
-                        }}
-                      >
-                        {SKILL_OPTIONS.map((skill) => {
-                          const selected = profile.skills.includes(skill);
-
-                          return (
-                            <label
-                              key={skill}
-                              style={{
-                                display: "flex",
-                                alignItems: "center",
-                                gap: 8,
-                                padding: 10,
-                                borderRadius: 10,
-                                border: "1px solid #e8eaf2",
-                                background: selected
-                                  ? "#f0f5e8"
-                                  : "#fff",
-                                cursor: "pointer",
-                                fontSize: 13,
-                              }}
-                            >
-                              <input
-                                type="checkbox"
-                                checked={selected}
-                                onChange={() =>
-                                  toggleArrayValue("skills", skill)
-                                }
-                              />
-                              {skill}
-                            </label>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-
-                  {profileStep === 3 && (
-                    <div style={{ display: "grid", gap: 16 }}>
-                      <h3>What interests you?</h3>
-                      <p style={styles.muted}>
-                        Choose the topics and activities you enjoy.
-                      </p>
-
-                      <div
-                        style={{
-                          display: "grid",
-                          gridTemplateColumns:
-                            "repeat(auto-fit, minmax(160px, 1fr))",
-                          gap: 10,
-                        }}
-                      >
-                        {INTEREST_OPTIONS.map((interest) => {
-                          const selected =
-                            profile.interests.includes(interest);
-
-                          return (
-                            <label
-                              key={interest}
-                              style={{
-                                display: "flex",
-                                alignItems: "center",
-                                gap: 8,
-                                padding: 10,
-                                borderRadius: 10,
-                                border: "1px solid #e8eaf2",
-                                background: selected
-                                  ? "#f0f5e8"
-                                  : "#fff",
-                                cursor: "pointer",
-                                fontSize: 13,
-                              }}
-                            >
-                              <input
-                                type="checkbox"
-                                checked={selected}
-                                onChange={() =>
-                                  toggleArrayValue("interests", interest)
-                                }
-                              />
-                              {interest}
-                            </label>
-                          );
-                        })}
-                      </div>
-
-                      <div style={styles.card}>
-                        <h4 style={{ marginTop: 0 }}>Profile summary</h4>
-                        <p style={styles.muted}>
-                          <strong>Name:</strong>{" "}
-                          {profile.name || "Not provided"}
-                        </p>
-                        <p style={styles.muted}>
-                          <strong>College:</strong>{" "}
-                          {profile.college || "Not provided"}
-                        </p>
-                        <p style={styles.muted}>
-                          <strong>Skills selected:</strong>{" "}
-                          {profile.skills.length}
-                        </p>
-                        <p style={styles.muted}>
-                          <strong>Interests selected:</strong>{" "}
-                          {profile.interests.length}
-                        </p>
-                      </div>
-                    </div>
-                  )}
-
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      gap: 10,
-                      marginTop: 28,
-                      flexWrap: "wrap",
-                    }}
-                  >
-                    <Button
-                      key="profile-back"
-                      type="button"
-                      variant="secondary"
-                      disabled={profileStep === 1 || saving}
-                      onClick={() =>
-                        setProfileStep((step) => Math.max(1, step - 1))
+                          Browse Discover Students
+                        </button>
                       }
-                    >
-                      Back
-                    </Button>
-
-                    {/*
-                      FIX (root cause): Continue and Save used to be two
-                      <Button> elements in the same spot of a ternary, so
-                      React reused ONE <button> DOM node and just flipped its
-                      type from "button" to "submit" while the Step 2 click
-                      was still being processed. The browser then submitted
-                      the form. Distinct keys force React to create a
-                      separate DOM node for each, so a Continue click can
-                      never turn into a submit.
-                    */}
-                    {profileStep < 3 ? (
-                      <Button
-                        key="profile-continue"
-                        type="button"
-                        onClick={() => {
-                          if (profileStep === 1 && !profile.name.trim()) {
-                            setToast("Please enter your name.");
-                            return;
-                          }
-
-                          setProfileStep((step) =>
-                            Math.min(3, step + 1)
-                          );
-                        }}
-                      >
-                        Continue
-                      </Button>
-                    ) : (
-                      
-<Button
-  key="profile-save"
-  type="button"
-  disabled={saving}
-  onClick={() => saveProfile()}
->
-  {saving ? "Saving..." : "Save profile"}
-</Button>
-
-                    )}
-                  </div>
-                </form>
-              </div>
+                    />
+                  ) : (
+                    <div className="students-grid">
+                      {connectedStudents.map((student) => (
+                        <StudentCard
+                          key={student.id}
+                          student={student}
+                          currentUserId={session.user.id}
+                          currentUserSkills={profile.skills}
+                          connectionRequests={connectionRequests}
+                          connectionActionLoading={connectionActionLoading}
+                          onConnect={sendConnectionRequest}
+                          onViewProfile={setSelectedStudent}
+                          onMessage={openChat}
+                          onOpenConnections={() => navigateTo("connections")}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </section>
+              )}
             </div>
           )}
 
-          {selectedStudent && (
-            <div
-              style={{
-                position: "fixed",
-                inset: 0,
-                zIndex: 900,
-                background: "rgba(20, 24, 40, 0.55)",
-                display: "grid",
-                placeItems: "center",
-                padding: 16,
-                overflowY: "auto",
-              }}
-              onClick={() => setSelectedStudent(null)}
-            >
-              <div
-                style={{
-                  ...styles.card,
-                  width: "min(100%, 520px)",
-                  maxHeight: "90vh",
-                  overflowY: "auto",
-                }}
-                onClick={(event) => event.stopPropagation()}
-              >
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    gap: 12,
-                  }}
-                >
-                  <h2 style={{ marginTop: 0 }}>
-                    Student profile
-                  </h2>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    onClick={() => setSelectedStudent(null)}
-                  >
-                    Close
-                  </Button>
-                </div>
-
-                <h3>{selectedStudent.name || "Student"}</h3>
-
-                <p style={styles.muted}>
-                  {selectedStudent.college || "College not specified"}
-                </p>
-
-                <p style={styles.muted}>
-                  {selectedStudent.branch || "Branch not specified"}
-                  {selectedStudent.year
-                    ? `Year ${selectedStudent.year}`
-                    : ""}
-                </p>
-
-                <h4>Skills</h4>
-                <div
-                  style={{
-                    display: "flex",
-                    flexWrap: "wrap",
-                    gap: 8,
-                  }}
-                >
-                  {selectedStudent.skills?.length ? (
-                    selectedStudent.skills.map((skill) => (
-                      <Tag key={skill}>{skill}</Tag>
-                    ))
-                  ) : (
-                    <p style={styles.muted}>No skills added yet.</p>
-                  )}
-                </div>
-
-                <h4>Interests</h4>
-                <div
-                  style={{
-                    display: "flex",
-                    flexWrap: "wrap",
-                    gap: 8,
-                  }}
-                >
-                  {selectedStudent.interests?.length ? (
-                    selectedStudent.interests.map((interest) => (
-                      <Tag key={interest}>{interest}</Tag>
-                    ))
-                  ) : (
-                    <p style={styles.muted}>No interests added yet.</p>
-                  )}
-                </div>
-
-                <div
-                  style={{
-                    display: "flex",
-                    flexWrap: "wrap",
-                    gap: 10,
-                    marginTop: 24,
-                  }}
-                >
-                  {!connectionRequests.some(
-                    (request) =>
-                      request.status === "accepted" &&
-                      ((request.sender_id === session.user.id &&
-                        request.receiver_id === selectedStudent.id) ||
-                        (request.sender_id === selectedStudent.id &&
-                          request.receiver_id === session.user.id))
-                  ) && (
-                    <Button
-                      onClick={() =>
-                        sendConnectionRequest(selectedStudent.id)
-                      }
-                    >
-                      Connect
-                    </Button>
-                  )}
-
-                  {connectedStudents.some(
-                    (student) => student.id === selectedStudent.id
-                  ) && (
-                    <Button
-                      onClick={() => openChat(selectedStudent)}
-                    >
-                      Message
-                    </Button>
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {toast && (
-            <div
-              role="status"
-              style={{
-                position: "fixed",
-                right: 24,
-                bottom: 24,
-                zIndex: 2000,
-                maxWidth: "min(420px, calc(100vw - 48px))",
-                background: "#20243a",
-                color: "#fff",
-                padding: "14px 18px",
-                borderRadius: 12,
-                boxShadow: "0 8px 30px rgba(0,0,0,0.18)",
-                fontSize: 14,
-              }}
-            >
-              {toast}
-            </div>
+          {/* ==================== MESSAGES ==================== */}
+          {activeSection === "messages" && (
+            <MessagesView
+              connectedStudents={connectedStudents}
+              activeChat={activeChat}
+              onSelectChat={openChat}
+              onClearActiveChat={() => setActiveChat(null)}
+              onViewProfile={setSelectedStudent}
+              onGoDiscover={() => navigateTo("discover")}
+              messages={messages}
+              messagesLoading={messagesLoading}
+              messagesError={messagesError}
+              messageDraft={messageDraft}
+              setMessageDraft={setMessageDraft}
+              messageSending={messageSending}
+              onSendMessage={sendMessage}
+              currentUserId={session.user.id}
+            />
           )}
         </main>
       </div>
+
+      {/* MOBILE BOTTOM NAVIGATION */}
+      <nav className="mobile-bottom-nav" aria-label="Mobile navigation">
+        {NAV_ITEMS.map((item) => {
+          const Icon = item.icon;
+          const active = activeSection === item.id;
+          const locked = item.restricted && !canAccessNetwork;
+
+          return (
+            <button
+              key={item.id}
+              type="button"
+              className={`mobile-tab-btn ${active ? "is-active" : ""}`}
+              onClick={() => navigateTo(item.id)}
+              aria-current={active ? "page" : undefined}
+            >
+              <span className="mobile-tab-pill">
+                <Icon size={18} />
+              </span>
+              <span>{item.shortLabel}</span>
+              {item.id === "connections" && incomingRequests.length > 0 && !locked && (
+                <span className="mobile-tab-badge">
+                  {incomingRequests.length}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* PROFILE SETUP / EDIT WIZARD */}
+      <ProfileWizardModal
+        open={showProfileForm}
+        profile={profile}
+        setProfile={setProfile}
+        profileExists={profileExists}
+        profileStep={profileStep}
+        setProfileStep={setProfileStep}
+        saving={saving}
+        skillOptions={SKILL_OPTIONS}
+        interestOptions={INTEREST_OPTIONS}
+        institutions={indianInstitutions}
+        onToggleArrayValue={toggleArrayValue}
+        onSave={saveProfile}
+        onClose={() => {
+          setShowProfileForm(false);
+          setProfileStep(1);
+        }}
+        onToast={setToast}
+      />
+
+      {/* STUDENT PROFILE DETAIL MODAL */}
+      <StudentProfileModal
+        student={selectedStudent}
+        currentUserId={session.user.id}
+        currentUserSkills={profile.skills}
+        connectionRequests={connectionRequests}
+        connectionActionLoading={connectionActionLoading}
+        onClose={() => setSelectedStudent(null)}
+        onConnect={sendConnectionRequest}
+        onRespond={respondToConnectionRequest}
+        onMessage={openChat}
+      />
+
+      {toast && (
+        <div role="status" className="toast">
+          <span className="toast-dot" aria-hidden="true" />
+          <span>{toast}</span>
+        </div>
+      )}
     </div>
   );
 }
