@@ -1,62 +1,89 @@
 :root {
-  /* Core brand palette: Editorial Warm Paper + Deep Forest + Electric Lime */
-  --bg: #f6f6f0;
-  --bg-subtle: #efefe7;
-  --surface: #ffffff;
-  --surface-warm: #fcfcf8;
-  --surface-tint: #f1f6e4;
+  /* Monochrome Dark Palette: Obsidian, Charcoal, Graphite & Silver */
+  --bg-canvas: #060608;
+  --bg: #0a0a0c;
+  --bg-elevated: #101013;
+  --bg-subtle: #141418;
 
-  --forest: #142219;
-  --forest-2: #1c3024;
-  --forest-3: #284232;
-  --lime: #c8f169;
-  --lime-hover: #d8f789;
-  --lime-soft: #eef8d2;
+  --surface: #151519;
+  --surface-2: #1b1b20;
+  --surface-3: #222228;
+  --surface-hover: #282830;
+  --surface-tint: rgba(255, 255, 255, 0.05);
 
-  --ink: #17201b;
-  --ink-2: #3b463f;
-  --muted: #647068;
-  --muted-2: #8a958d;
+  /* Text Hierarchy */
+  --ink: #f5f5f7;
+  --ink-2: #d4d4d8;
+  --silver: #a1a1aa;
+  --muted: #8e8e98;
+  --muted-2: #62626c;
 
-  --line: #e3e5da;
-  --line-strong: #cdd2c2;
-  --line-dark: rgba(255, 255, 255, 0.12);
+  /* Monochrome Accent */
+  --accent: #f5f5f7;
+  --accent-hover: #ffffff;
+  --accent-ink: #09090b;
+  --accent-soft: rgba(255, 255, 255, 0.09);
 
-  /* Semantic tones */
-  --ok: #157347;
-  --ok-bg: #e7f6ee;
-  --ok-border: #bfe5cf;
-  --warn: #9a5b08;
-  --warn-bg: #fef4e2;
-  --warn-border: #f3d7a4;
-  --bad: #b42318;
-  --bad-bg: #fef3f2;
-  --bad-border: #fecdca;
-  --info: #1d4ed8;
-  --info-bg: #eff4ff;
+  /* Borders & Hairline Dividers */
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.16);
+  --line-bright: rgba(255, 255, 255, 0.3);
+  --line-dark: rgba(255, 255, 255, 0.1);
+
+  /* Restrained Monochrome Semantic Surfaces (zero colorful accents) */
+  --ok-ink: #f5f5f7;
+  --ok-bg: rgba(255, 255, 255, 0.1);
+  --ok-border: rgba(255, 255, 255, 0.24);
+
+  --warn-ink: #d4d4d8;
+  --warn-bg: rgba(255, 255, 255, 0.05);
+  --warn-border: rgba(255, 255, 255, 0.18);
+
+  --bad-ink: #f5f5f7;
+  --bad-bg: rgba(255, 255, 255, 0.07);
+  --bad-border: rgba(255, 255, 255, 0.32);
 
   /* Typography */
   --font-display: 'Manrope', 'Segoe UI', system-ui, sans-serif;
   --font-sans: 'DM Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
 
-  /* Elevation & Radii */
-  --radius-xs: 6px;
-  --radius-sm: 10px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
-  --radius-xl: 26px;
+  /* Spacing Scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
 
-  --shadow-xs: 0 1px 2px rgba(20, 34, 25, 0.04);
-  --shadow-sm: 0 4px 14px rgba(20, 34, 25, 0.06);
-  --shadow-md: 0 12px 32px rgba(20, 34, 25, 0.08);
-  --shadow-lg: 0 24px 60px rgba(20, 34, 25, 0.14);
+  /* Radii (Restrained, architectural) */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+
+  /* Layered Dark Elevation Shadows */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  --shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --shadow-lg: 0 28px 70px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+  /* Motion & Focus */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 140ms;
+  --duration-base: 220ms;
+  --duration-slow: 360ms;
+  --focus-ring: 0 0 0 3px rgba(255, 255, 255, 0.22);
 
   font-family: var(--font-sans);
   font-size: 16px;
   line-height: 1.55;
   color: var(--ink);
   background: var(--bg);
-  color-scheme: light;
+  color-scheme: dark;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -73,6 +100,7 @@ html {
   min-width: 320px;
   min-height: 100%;
   scroll-behavior: smooth;
+  background: var(--bg);
 }
 
 body {
@@ -89,6 +117,11 @@ body {
   width: 100%;
 }
 
+::selection {
+  background: rgba(245, 245, 247, 0.22);
+  color: #ffffff;
+}
+
 h1,
 h2,
 h3,
@@ -97,7 +130,7 @@ h4 {
   color: var(--ink);
   margin: 0;
   letter-spacing: -0.025em;
-  line-height: 1.15;
+  line-height: 1.14;
   overflow-wrap: anywhere;
 }
 
@@ -128,13 +161,18 @@ button {
 
 button:disabled {
   cursor: not-allowed;
-  opacity: 0.6;
+  opacity: 0.5;
 }
 
 input,
 select,
 textarea {
   min-width: 0;
+}
+
+select option {
+  background: var(--surface-2);
+  color: var(--ink);
 }
 
 a {
@@ -148,7 +186,7 @@ img {
 }
 
 :focus-visible {
-  outline: 2px solid var(--forest);
+  outline: 2px solid rgba(255, 255, 255, 0.72);
   outline-offset: 2px;
 }
 

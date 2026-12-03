@@ -1,3 +1,4 @@
+﻿import StudentVerificationForm from "./StudentVerificationForm";
 import { ShieldCheckIcon, SparklesIcon } from "./Icons";
 
 export function EmptyState({ icon, title, description, action = null }) {
@@ -89,3 +90,4 @@ export function VerificationBanner({
     </div>
   );
 }
+

@@ -9,4 +9,3 @@ export const supabase = createClient(
   supabaseUrl,
   supabasePublishableKey
 )
-window.__supabase = supabase;
