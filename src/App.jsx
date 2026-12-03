@@ -173,6 +173,10 @@ export default function App() {
   const [students, setStudents] = useState([]);
   const [studentsLoading, setStudentsLoading] = useState(false);
   const [studentsError, setStudentsError] = useState("");
+  const [adminVerifications, setAdminVerifications] = useState([]);
+  const [adminVerificationLoading, setAdminVerificationLoading] = useState(false);
+  const [adminVerificationError, setAdminVerificationError] = useState("");
+  const [verificationActionLoading, setVerificationActionLoading] = useState("");
 
   const [search, setSearch] = useState("");
   const [branchFilter, setBranchFilter] = useState("All branches");
@@ -271,9 +275,88 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, [session?.user?.id, session?.user?.app_metadata?.role]);
+ }, [
+  session?.user?.id,
+  session?.user?.app_metadata?.role,
+ ]);
 
   // Load the signed-in user's profile.
+
+
+  // Load all student verification applications for admins.
+  useEffect(() => {
+    if (!session?.user?.id || !isAdmin) {
+      setAdminVerifications([]);
+      setAdminVerificationLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+
+    async function loadAdminVerifications() {
+      setAdminVerificationLoading(true);
+      setAdminVerificationError("");
+
+      try {
+        const { data: verificationRows, error: verificationError } =
+          await supabase
+            .from("student_verifications")
+            .select("*")
+            .order("created_at", { ascending: false });
+
+        if (verificationError) throw verificationError;
+
+        const userIds = (verificationRows || []).map(
+          (item) => item.user_id
+        );
+
+        let profilesById = {};
+
+        if (userIds.length > 0) {
+          const { data: profileRows, error: profileError } =
+            await supabase
+              .from("profiles")
+              .select("id, name, college, branch, year")
+              .in("id", userIds);
+
+          if (profileError) throw profileError;
+
+          profilesById = Object.fromEntries(
+            (profileRows || []).map((profile) => [
+              profile.id,
+              profile,
+            ])
+          );
+        }
+
+        if (cancelled) return;
+
+        const combinedRows = (verificationRows || []).map((item) => ({
+          ...item,
+          profile: profilesById[item.user_id] || null,
+        }));
+
+        setAdminVerifications(combinedRows);
+      } catch (error) {
+        console.error("Admin verification loading failed:", error);
+        if (!cancelled) {
+          setAdminVerificationError(error.message);
+          setAdminVerifications([]);
+        }
+      } finally {
+        if (!cancelled) {
+          setAdminVerificationLoading(false);
+        }
+      }
+    }
+
+    loadAdminVerifications();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [session?.user?.id, isAdmin]);
+
   useEffect(() => {
     if (!session?.user?.id) {
       setProfile(EMPTY_PROFILE);
@@ -441,17 +524,66 @@ export default function App() {
   }, [toast]);
 
   // Save or update the user's profile.
+  async function reviewVerification(userId, decision) {
+    if (!isAdmin || !session?.user?.id) {
+      setToast("Admin access required.");
+      return;
+    }
+    if (!["approved", "rejected"].includes(decision)) return;
+    let rejectionReason = null;
+    if (decision === "rejected") {
+      rejectionReason = window.prompt(
+        "Enter the reason for rejecting this application:"
+      );
+      if (rejectionReason === null) return;
+      rejectionReason = rejectionReason.trim();
+      if (!rejectionReason) {
+        setToast("Please provide a rejection reason.");
+        return;
+      }
+    }
+    setVerificationActionLoading(userId);
+    try {
+      const { data, error } = await supabase
+        .from("student_verifications")
+        .update({
+          status: decision,
+          reviewed_by: session.user.id,
+          reviewed_at: new Date().toISOString(),
+          rejection_reason: rejectionReason,
+        })
+        .eq("user_id", userId)
+        .eq("status", "pending")
+        .select()
+        .single();
+      if (error) throw error;
+      setAdminVerifications((current) =>
+        current.map((item) =>
+          item.user_id === userId
+            ? { ...item, ...data }
+            : item
+        )
+      );
+      setToast(
+        decision === "approved"
+          ? "Student verification approved!"
+          : "Student verification rejected."
+      );
+    } catch (error) {
+      console.error("Verification review failed:", error);
+      setToast(`Couldn't update verification: ${error.message}`);
+    } finally {
+      setVerificationActionLoading("");
+    }
+  }
   async function saveProfile(event) {
     event?.preventDefault();
-
     if (profileStep !== 3) return;
     if (saving) return;
-
     if (!session?.user?.id) {
       setToast("Please sign in first.");
       return;
     }
-
     if (!profile.name.trim()) {
       setToast("Please enter your name.");
       return;
@@ -478,6 +610,57 @@ export default function App() {
         .single();
 
       if (error) throw error;
+
+
+      if (!isAdmin) {
+        const { data: existingVerification, error: lookupError } =
+          await supabase
+            .from("student_verifications")
+            .select("*")
+            .eq("user_id", session.user.id)
+            .maybeSingle();
+
+        if (lookupError) throw lookupError;
+
+        if (!existingVerification) {
+          const { data: newVerification, error: insertError } =
+            await supabase
+              .from("student_verifications")
+              .insert({
+                user_id: session.user.id,
+                institution_name: payload.college,
+                status: "pending",
+                verification_method: "manual",
+              })
+              .select()
+              .single();
+
+          if (insertError) throw insertError;
+          setVerification(newVerification);
+        } else if (existingVerification.status === "rejected") {
+          const { data: resubmittedVerification, error: updateError } =
+            await supabase
+              .from("student_verifications")
+              .update({
+                institution_name: payload.college,
+                status: "pending",
+                reviewed_by: null,
+                reviewed_at: null,
+                rejection_reason: null,
+                verification_method: "manual",
+              })
+              .eq("user_id", session.user.id)
+              .eq("status", "rejected")
+              .select()
+              .single();
+
+          if (updateError) throw updateError;
+          setVerification(resubmittedVerification);
+        } else {
+          setVerification(existingVerification);
+        }
+      }
+
 
       setProfile({
         name: data.name || "",
@@ -559,6 +742,7 @@ export default function App() {
         .single();
 
       if (error) throw error;
+
 
       setConnectionRequests((current) => [data, ...current]);
       setToast("Connection request sent!");
@@ -1022,8 +1206,20 @@ export default function App() {
   const canAccessNetwork =
     !verificationLoading && (isAdmin || verification?.status === "approved");
 
-  const pageTitle =
-    NAV_ITEMS.find((item) => item.id === activeSection)?.label || "Overview";
+  const visibleNavItems = isAdmin
+  ? [
+      ...NAV_ITEMS,
+      {
+        id: "admin",
+        label: "Admin Verification",
+        shortLabel: "Admin",
+        icon: ShieldCheckIcon,
+      },
+    ]
+  : NAV_ITEMS;
+
+const pageTitle =
+  visibleNavItems.find((item) => item.id === activeSection)?.label || "Overview";
 
   const verificationBadge = verificationLoading ? (
     <span className="status-pill status-pending">Checking status...</span>
@@ -1103,7 +1299,7 @@ export default function App() {
         <p className="sidebar-group-label">Workspace</p>
 
         <nav className="sidebar-nav" aria-label="Main navigation">
-          {NAV_ITEMS.map((item) => {
+          {visibleNavItems.map((item) => {
             const Icon = item.icon;
             const active = activeSection === item.id;
             const locked = item.restricted && !canAccessNetwork;
@@ -2127,6 +2323,7 @@ export default function App() {
           )}
 
           {/* ==================== MESSAGES ==================== */}
+
           {activeSection === "messages" && (
             <MessagesView
               connectedStudents={connectedStudents}
@@ -2145,12 +2342,143 @@ export default function App() {
               currentUserId={session.user.id}
             />
           )}
+
+          {/* ==================== ADMIN VERIFICATION ==================== */}
+          {activeSection === "admin" && isAdmin && (
+            <div
+              className="animate-in"
+              style={{ display: "grid", gap: 20 }}
+            >
+              <section className="card" style={{ padding: 24 }}>
+                <div className="section-bar">
+                  <div>
+                    <h2>Student Verification Requests</h2>
+                    <p>
+                      Review student applications and manage their
+                      verification status.
+                    </p>
+                  </div>
+                  <span className="status-pill status-pending">
+                    {adminVerifications.filter(
+                      (item) => item.status === "pending"
+                    ).length}{" "}
+                    Pending
+                  </span>
+                </div>
+              </section>
+
+              {adminVerificationLoading ? (
+                <div className="card" style={{ padding: 24 }}>
+                  Loading verification applications...
+                </div>
+              ) : adminVerificationError ? (
+                <div className="card" style={{ padding: 24 }}>
+                  <h3>Couldn't load applications</h3>
+                  <p>{adminVerificationError}</p>
+                </div>
+              ) : adminVerifications.length === 0 ? (
+                <div className="card" style={{ padding: 32 }}>
+                  <h3>No verification applications yet</h3>
+                  <p>
+                    Student applications will appear here when they
+                    submit their profiles.
+                  </p>
+                </div>
+              ) : (
+                <div style={{ display: "grid", gap: 16 }}>
+                  {adminVerifications.map((item) => (
+                    <section
+                      className="card"
+                      key={item.user_id}
+                      style={{
+                        padding: 22,
+                        display: "grid",
+                        gap: 14,
+                      }}
+                    >
+                      <div className="section-bar">
+                        <div>
+                          <h3>
+                            {item.profile?.name || "Name unavailable"}
+                          </h3>
+                          <p>
+                            {item.profile?.college ||
+                              item.institution_name ||
+                              "Institution unavailable"}
+                          </p>
+                        </div>
+
+                        <span className="status-pill status-pending">
+                          {item.status}
+                        </span>
+                      </div>
+
+                      <div>
+                        <p>
+                          <strong>Branch:</strong>{" "}
+                          {item.profile?.branch || "Not provided"}
+                        </p>
+                        <p>
+                          <strong>Academic year:</strong>{" "}
+                          {formatAcademicStatus(item.profile?.year) ||
+                            "Not provided"}
+                        </p>
+                        <p>
+                          <strong>Verification method:</strong>{" "}
+                          {item.verification_method || "Manual"}
+                        </p>
+                        <p>
+                          <strong>Submitted:</strong>{" "}
+                          {item.created_at
+                            ? new Date(item.created_at).toLocaleString()
+                            : "Unknown"}
+                        </p>
+                        <p>
+                          <strong>User ID:</strong> {item.user_id}
+                        </p>
+                      </div>
+
+                      {item.rejection_reason && (
+                        <p>
+                          <strong>Rejection reason:</strong>{" "}
+                          {item.rejection_reason}
+                        </p>
+                      )}
+                      {item.status === "pending" && (
+  <div style={{ display: "flex", gap: 10 }}>
+    <button
+      type="button"
+      className="btn btn-primary"
+      disabled={verificationActionLoading === item.user_id}
+      onClick={() => reviewVerification(item.user_id, "approved")}
+    >
+      Approve
+    </button>
+
+    <button
+      type="button"
+      className="btn btn-secondary"
+      disabled={verificationActionLoading === item.user_id}
+      onClick={() => reviewVerification(item.user_id, "rejected")}
+    >
+      Reject
+    </button>
+  </div>
+)}
+                    </section>
+
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
         </main>
       </div>
 
       {/* MOBILE BOTTOM NAVIGATION */}
       <nav className="mobile-bottom-nav" aria-label="Mobile navigation">
-        {NAV_ITEMS.map((item) => {
+        {visibleNavItems.map((item) => {
           const Icon = item.icon;
           const active = activeSection === item.id;
           const locked = item.restricted && !canAccessNetwork;
