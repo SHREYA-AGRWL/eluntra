@@ -116,7 +116,7 @@ export default function ProfileWizardModal({
                     setProfile({ ...profile, college: event.target.value });
                     setCollegeDropdownOpen(true);
                   }}
-                  placeholder="Type to search 2,400+ Indian institutions..."
+                  placeholder="Search or type your college or university name..."
                   required
                 />
                 {collegeDropdownOpen && matchingInstitutions.length > 0 && (

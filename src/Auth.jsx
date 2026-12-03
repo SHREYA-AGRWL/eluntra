@@ -1,13 +1,17 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "./supabase";
 import { Avatar, BrandLogo } from "./components/BrandLogo";
+import HeroParticleCanvas from "./components/HeroParticleCanvas";
 import {
   ArrowRightIcon,
   BookIcon,
+  CloseIcon,
   CloudIcon,
   CodeIcon,
   CpuIcon,
   GraduationCapIcon,
+  LayersIcon,
+  MenuIcon,
   MessageIcon,
   PaletteIcon,
   RocketIcon,
@@ -15,6 +19,7 @@ import {
   ShieldCheckIcon,
   SparklesIcon,
 } from "./components/Icons";
+import { MonochromeDividerArtwork } from "./components/MonochromeArt";
 import "./App.css";
 
 const POPULAR_TAGS = [
@@ -30,42 +35,48 @@ const CATEGORIES = [
   {
     id: "web",
     title: "Full-Stack & Web",
-    description: "Frontend architects, backend engineers, and API builders ready to ship.",
+    description:
+      "Frontend architects, backend engineers, and API builders ready to ship.",
     skills: ["React", "Node.js", "JavaScript", "SQL"],
     icon: CodeIcon,
   },
   {
     id: "ai",
     title: "AI & Data Science",
-    description: "ML researchers, model trainers, and analytics collaborators.",
+    description:
+      "ML researchers, model trainers, and analytics collaborators.",
     skills: ["Python", "Machine Learning", "AI", "Data Science"],
     icon: CpuIcon,
   },
   {
     id: "design",
     title: "UI/UX & Product Design",
-    description: "Figma designers, design-system thinkers, and user researchers.",
+    description:
+      "Figma designers, design-system thinkers, and user researchers.",
     skills: ["UI/UX Design", "Figma", "Web Development"],
     icon: PaletteIcon,
   },
   {
     id: "cloud",
     title: "Cloud & Cybersecurity",
-    description: "Infrastructure builders, DevOps learners, and security enthusiasts.",
+    description:
+      "Infrastructure builders, DevOps learners, and security enthusiasts.",
     skills: ["Cloud Computing", "Cybersecurity", "Java"],
     icon: CloudIcon,
   },
   {
     id: "startups",
     title: "Hackathons & Startups",
-    description: "Fast-moving builders, team leads, and founders looking for co-builders.",
+    description:
+      "Fast-moving builders, team leads, and founders looking for co-builders.",
     skills: ["Leadership", "Communication", "App Development"],
     icon: RocketIcon,
   },
   {
     id: "research",
     title: "Academic & Research",
-    description: "Paper co-authors, lab collaborators, and domain specialists.",
+    description:
+      "Paper co-authors, lab collaborators, and domain specialists.",
     skills: ["Research", "Python", "C++"],
     icon: BookIcon,
   },
@@ -75,7 +86,7 @@ const SAMPLE_SPOTLIGHTS = [
   {
     name: "Aarav Mehta",
     branch: "Computer Science · Year 3",
-    college: "Sample Spotlight · Engineering",
+    college: "Illustrative Profile · Engineering",
     skills: ["React", "Node.js", "UI/UX Design"],
     interest: "Hackathons & Startups",
     availability: "Evenings",
@@ -84,7 +95,7 @@ const SAMPLE_SPOTLIGHTS = [
   {
     name: "Diya Krishnan",
     branch: "Data Science · Year 4",
-    college: "Sample Spotlight · Research",
+    college: "Illustrative Profile · Research",
     skills: ["Python", "Machine Learning", "Data Science"],
     interest: "AI & Open Source",
     availability: "Weekends",
@@ -93,7 +104,7 @@ const SAMPLE_SPOTLIGHTS = [
   {
     name: "Raghav Sharma",
     branch: "Design & HCI · Year 2",
-    college: "Sample Spotlight · Product",
+    college: "Illustrative Profile · Product",
     skills: ["Figma", "UI/UX Design", "Communication"],
     interest: "Mobile Apps & Hackathons",
     availability: "Flexible",
@@ -101,32 +112,59 @@ const SAMPLE_SPOTLIGHTS = [
   },
 ];
 
+const PROJECT_SHOWCASE = [
+  {
+    track: "Hackathon Sprint",
+    title: "Campus Transit & Safety Companion",
+    summary:
+      "Example multi-role squad pairing mobile engineering, real-time mapping, and product design.",
+    roles: ["React / Mobile Lead", "Backend & APIs", "UI/UX Designer"],
+    cadence: "Weekend build · Cross-campus",
+  },
+  {
+    track: "AI & Research",
+    title: "Indic Speech Study & Evaluation Kit",
+    summary:
+      "Example research collaboration combining Python model evaluation with clean web tooling.",
+    roles: ["ML Engineer", "Data Analyst", "Frontend Engineer"],
+    cadence: "Flexible · 4–6 weeks",
+  },
+  {
+    track: "Campus Product",
+    title: "Student Lab & Equipment Scheduler",
+    summary:
+      "Example campus utility build uniting full-stack architecture, security review, and QA.",
+    roles: ["Full-Stack Lead", "Cloud & Security", "Product Lead"],
+    cadence: "Evenings · Semester build",
+  },
+];
+
 const HOW_IT_WORKS = [
   {
     step: "01",
     title: "Create your account",
-    body: "Sign up with your email and set up your academic profile across 2,400+ Indian institutions.",
+    body: "Sign up with your email and set up your academic profile across 400+ NIRF-indexed Indian institutions.",
   },
   {
     step: "02",
     title: "Student verification",
-    body: "Profiles, discovery, and messaging are unlocked once your student verification is approved.",
+    body: "Discovery, connections, and messaging unlock once your student verification is reviewed and approved.",
   },
   {
     step: "03",
     title: "Discover by skill & branch",
-    body: "Search across colleges by React, Python, Figma, academic year, and collaboration interests.",
+    body: "Search across campuses by React, Python, Figma, academic status, availability, and collaboration interests.",
   },
   {
     step: "04",
     title: "Connect & message live",
-    body: "Send connection requests, accept collaborators, and plan your next build in real-time chat.",
+    body: "Send connection requests, accept collaborators, and coordinate builds in real-time direct chat.",
   },
 ];
 
 const WHY_JOIN = [
   {
-    title: "Verified student-only community",
+    title: "Verified student-only network",
     body: "Verification gating ensures you connect with genuine college students, researchers, and alumni.",
     icon: ShieldCheckIcon,
   },
@@ -136,13 +174,13 @@ const WHY_JOIN = [
     icon: SparklesIcon,
   },
   {
-    title: "2,400+ Indian institutions indexed",
-    body: "Pick your college or university from our searchable NIRF-backed directory during onboarding.",
+    title: "400+ Indian institutions indexed",
+    body: "Select your college or university from our searchable NIRF-backed institution directory during onboarding.",
     icon: GraduationCapIcon,
   },
   {
     title: "Direct real-time messaging",
-    body: "Go straight from discovering a student profile to chatting in real time once connected.",
+    body: "Move straight from discovering a student profile to chatting in real time once connected.",
     icon: MessageIcon,
   },
 ];
@@ -159,14 +197,89 @@ export default function Auth() {
   const [heroSearch, setHeroSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
   const [searchPromptHint, setSearchPromptHint] = useState("");
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
+  const pageRef = useRef(null);
+  const heroRef = useRef(null);
   const authCardRef = useRef(null);
   const emailInputRef = useRef(null);
+  const projectsSectionRef = useRef(null);
+
+  useEffect(() => {
+    const root = pageRef.current;
+    if (!root) return undefined;
+
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    const revealNodes = Array.from(root.querySelectorAll("[data-reveal]"));
+    if (reducedMotion || typeof IntersectionObserver === "undefined") {
+      revealNodes.forEach((node) => node.classList.add("is-revealed"));
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-revealed");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
+    );
+
+    revealNodes.forEach((node) => observer.observe(node));
+
+    let scrollRaf = 0;
+    const updateScrollVars = () => {
+      scrollRaf = 0;
+      const maxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      root.style.setProperty("--scroll-progress", progress.toFixed(4));
+    };
+
+    const onScroll = () => {
+      if (!scrollRaf) {
+        scrollRaf = window.requestAnimationFrame(updateScrollVars);
+      }
+    };
+
+    const onHeroPointerMove = (event) => {
+      const hero = heroRef.current;
+      if (!hero) return;
+      const rect = hero.getBoundingClientRect();
+      const px = ((event.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
+      const py = ((event.clientY - rect.top) / Math.max(rect.height, 1)) * 2 - 1;
+      hero.style.setProperty("--mx", px.toFixed(3));
+      hero.style.setProperty("--my", py.toFixed(3));
+    };
+
+    updateScrollVars();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    const heroEl = heroRef.current;
+    heroEl?.addEventListener("pointermove", onHeroPointerMove, {
+      passive: true,
+    });
+
+    return () => {
+      observer.disconnect();
+      window.cancelAnimationFrame(scrollRaf);
+      window.removeEventListener("scroll", onScroll);
+      heroEl?.removeEventListener("pointermove", onHeroPointerMove);
+    };
+  }, []);
 
   function focusAuth(mode, hint = "") {
     setIsLogin(mode === "login");
     setMessage("");
     setIsError(false);
+    setMobileNavOpen(false);
     if (hint) setSearchPromptHint(hint);
     authCardRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
     setTimeout(() => {
@@ -174,11 +287,20 @@ export default function Auth() {
     }, 280);
   }
 
+  function scrollToSection(id) {
+    setMobileNavOpen(false);
+    const el = document.getElementById(id);
+    el?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   function handleHeroSearch(event) {
     event.preventDefault();
     const term = heroSearch.trim();
     if (!term) {
-      focusAuth("signup", "Create your student account to browse verified teammates.");
+      focusAuth(
+        "signup",
+        "Create your student account to browse verified teammates."
+      );
       return;
     }
     focusAuth(
@@ -242,18 +364,19 @@ export default function Auth() {
   }
 
   return (
-    <div className="landing-page">
+    <div className="landing-page" ref={pageRef}>
       <header className="landing-header">
+        <div className="landing-scroll-progress" aria-hidden="true" />
         <div className="landing-container landing-nav-inner">
           <a href="#top" aria-label="SkillSync Home">
-            <BrandLogo />
+            <BrandLogo dark showTagline={false} />
           </a>
 
           <nav className="landing-nav-links" aria-label="Landing sections">
             <a href="#categories">Explore Skills</a>
-            <a href="#spotlights">Campus Spotlights</a>
             <a href="#how-it-works">How it Works</a>
-            <a href="#why-skillsync">Why SkillSync</a>
+            <a href="#spotlights">Collaboration</a>
+            <a href="#projects">Projects</a>
           </nav>
 
           <div className="landing-nav-actions">
@@ -269,37 +392,112 @@ export default function Auth() {
               className="btn btn-primary btn-sm"
               onClick={() => focusAuth("signup")}
             >
-              Join SkillSync
+              Get Started
+            </button>
+            <button
+              type="button"
+              className="landing-menu-btn"
+              aria-label={mobileNavOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileNavOpen}
+              onClick={() => setMobileNavOpen((open) => !open)}
+            >
+              {mobileNavOpen ? <CloseIcon size={18} /> : <MenuIcon size={18} />}
             </button>
           </div>
         </div>
+
+        {mobileNavOpen && (
+          <div className="landing-mobile-drawer">
+            <div className="landing-container landing-mobile-drawer-inner">
+              <button type="button" onClick={() => scrollToSection("categories")}>
+                Explore Skills
+              </button>
+              <button type="button" onClick={() => scrollToSection("how-it-works")}>
+                How it Works
+              </button>
+              <button type="button" onClick={() => scrollToSection("spotlights")}>
+                Collaboration
+              </button>
+              <button type="button" onClick={() => scrollToSection("projects")}>
+                Projects
+              </button>
+              <div className="landing-mobile-drawer-actions">
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => focusAuth("login")}
+                >
+                  Log in
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={() => focusAuth("signup")}
+                >
+                  Get Started
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </header>
 
       <main id="top">
-        {/* HERO + AUTH CARD */}
-        <section className="landing-hero">
-          <div className="landing-container landing-hero-grid">
-            <div>
-              <div className="hero-kicker">
-                <span className="hero-kicker-dot" />
-                Verified Student Collaboration Platform
-              </div>
+        {/* HERO + 3D WEBGL PARTICLE FIELD + AUTH CARD */}
+        <section className="landing-hero" ref={heroRef}>
+          <HeroParticleCanvas containerRef={heroRef} />
 
-              <h1>
-                Find the right teammates.
-                <br />
-                <em>Build projects worth shipping.</em>
+          <div className="landing-container landing-hero-grid">
+            <div className="landing-hero-copy">
+              <h1 className="hero-kinetic-title">
+                <span className="hero-line-mask">
+                  <span className="hero-line-inner hero-line-1">
+                    Find the right teammates.
+                  </span>
+                </span>
+                <span className="hero-line-mask">
+                  <span className="hero-line-inner hero-line-2">
+                    <em>Build projects worth shipping.</em>
+                  </span>
+                </span>
               </h1>
 
-              <p className="hero-subtitle">
-                Discover verified college students by skills, branch, and
-                interests. Form hackathon squads, launch startup ideas, and
-                collaborate across campuses in real time.
+              <p className="hero-subtitle hero-stagger-2">
+                Discover verified college students across India by skills,
+                branch, and availability. Assemble hackathon squads, launch
+                campus builds, and collaborate in real time.
               </p>
 
-              <form className="hero-search-form" onSubmit={handleHeroSearch}>
+              <div className="hero-primary-ctas hero-stagger-3">
+                <button
+                  type="button"
+                  className="btn btn-primary btn-lg"
+                  onClick={() => focusAuth("signup")}
+                >
+                  Get Started
+                  <ArrowRightIcon size={16} />
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-lg"
+                  onClick={() =>
+                    projectsSectionRef.current?.scrollIntoView({
+                      behavior: "smooth",
+                      block: "start",
+                    })
+                  }
+                >
+                  <LayersIcon size={16} />
+                  Explore Projects
+                </button>
+              </div>
+
+              <form
+                className="hero-search-form hero-stagger-4"
+                onSubmit={handleHeroSearch}
+              >
                 <span className="hero-search-icon">
-                  <SearchIcon size={19} />
+                  <SearchIcon size={18} />
                 </span>
                 <label htmlFor="landing-search" className="sr-only">
                   Search skills, roles, or interests
@@ -309,15 +507,14 @@ export default function Auth() {
                   type="search"
                   value={heroSearch}
                   onChange={(e) => setHeroSearch(e.target.value)}
-                  placeholder='Try "React", "UI/UX Design", "Machine Learning", or "Hackathons"...'
+                  placeholder='Search "React", "UI/UX Design", "Machine Learning", or "Hackathons"...'
                 />
-                <button type="submit" className="btn btn-primary">
+                <button type="submit" className="btn btn-primary btn-sm">
                   Find talent
-                  <ArrowRightIcon size={15} />
                 </button>
               </form>
 
-              <div className="hero-popular-row">
+              <div className="hero-popular-row hero-stagger-5">
                 <span>Popular:</span>
                 {POPULAR_TAGS.map((tag) => (
                   <button
@@ -331,10 +528,23 @@ export default function Auth() {
                 ))}
               </div>
 
-              <div className="hero-proof-strip">
+              <div className="hero-floating-signals hero-stagger-5" aria-hidden="true">
+                <div className="hero-float-pill hero-float-pill--a">
+                  <span className="hero-float-dot" />
+                  <span>Skill-Gap Sync</span>
+                  <strong>React + ML + Design</strong>
+                </div>
+                <div className="hero-float-pill hero-float-pill--b">
+                  <span className="hero-float-dot" />
+                  <span>Campus Gate</span>
+                  <strong>Verified Students Only</strong>
+                </div>
+              </div>
+
+              <div className="hero-proof-strip hero-stagger-6">
                 <div className="hero-proof-item">
-                  <strong>2,400+</strong>
-                  <span>Indian institutions supported</span>
+                  <strong>400+</strong>
+                  <span>NIRF-indexed Indian institutions</span>
                 </div>
                 <div className="hero-proof-item">
                   <strong>Verified</strong>
@@ -347,141 +557,147 @@ export default function Auth() {
               </div>
             </div>
 
-            <div className="auth-card" ref={authCardRef}>
-              <div className="auth-tabs" role="tablist" aria-label="Authentication mode">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={!isLogin}
-                  className={`auth-tab ${!isLogin ? "is-active" : ""}`}
-                  onClick={() => {
-                    setIsLogin(false);
-                    setMessage("");
-                    setIsError(false);
-                  }}
+            <div className="auth-card-wrap hero-stagger-4">
+              <div className="auth-card" ref={authCardRef}>
+                <div
+                  className="auth-tabs"
+                  role="tablist"
+                  aria-label="Authentication mode"
                 >
-                  Create account
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={isLogin}
-                  className={`auth-tab ${isLogin ? "is-active" : ""}`}
-                  onClick={() => {
-                    setIsLogin(true);
-                    setMessage("");
-                    setIsError(false);
-                  }}
-                >
-                  Log in
-                </button>
-              </div>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={!isLogin}
+                    className={`auth-tab ${!isLogin ? "is-active" : ""}`}
+                    onClick={() => {
+                      setIsLogin(false);
+                      setMessage("");
+                      setIsError(false);
+                    }}
+                  >
+                    Create account
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={isLogin}
+                    className={`auth-tab ${isLogin ? "is-active" : ""}`}
+                    onClick={() => {
+                      setIsLogin(true);
+                      setMessage("");
+                      setIsError(false);
+                    }}
+                  >
+                    Log in
+                  </button>
+                </div>
 
-              <div className="auth-card-head">
-                <h2>{isLogin ? "Welcome back" : "Join SkillSync"}</h2>
-                <p>
-                  {searchPromptHint
-                    ? searchPromptHint
-                    : isLogin
-                      ? "Sign in to access your network, connections, and messages."
-                      : "Create your student profile and start connecting across campuses."}
-                </p>
-              </div>
+                <div className="auth-card-head">
+                  <h2>{isLogin ? "Welcome back" : "Join SkillSync"}</h2>
+                  <p>
+                    {searchPromptHint
+                      ? searchPromptHint
+                      : isLogin
+                        ? "Sign in to access your network, connections, and messages."
+                        : "Create your student profile and start connecting across campuses."}
+                  </p>
+                </div>
 
-              <form onSubmit={handleSubmit} className="auth-form">
-                {!isLogin && (
+                <form onSubmit={handleSubmit} className="auth-form">
+                  {!isLogin && (
+                    <label className="field">
+                      <span className="field-label">Full name</span>
+                      <input
+                        className="input"
+                        value={name}
+                        onChange={(event) => setName(event.target.value)}
+                        placeholder="e.g. Ananya Sharma"
+                        autoComplete="name"
+                        required
+                      />
+                    </label>
+                  )}
+
                   <label className="field">
-                    <span className="field-label">Full name</span>
+                    <span className="field-label">Email address</span>
                     <input
+                      ref={emailInputRef}
                       className="input"
-                      value={name}
-                      onChange={(event) => setName(event.target.value)}
-                      placeholder="e.g. Ananya Sharma"
-                      autoComplete="name"
+                      type="email"
+                      value={email}
+                      onChange={(event) => setEmail(event.target.value)}
+                      placeholder="you@college.edu"
+                      autoComplete="email"
                       required
                     />
                   </label>
+
+                  <label className="field">
+                    <span className="field-label">Password</span>
+                    <input
+                      className="input"
+                      type="password"
+                      value={password}
+                      onChange={(event) => setPassword(event.target.value)}
+                      placeholder="At least 6 characters"
+                      autoComplete={isLogin ? "current-password" : "new-password"}
+                      minLength={6}
+                      required
+                    />
+                  </label>
+
+                  <button
+                    className="btn btn-primary btn-lg btn-block"
+                    type="submit"
+                    disabled={loading}
+                  >
+                    {loading
+                      ? "Please wait..."
+                      : isLogin
+                        ? "Log in to workspace"
+                        : "Create free student account"}
+                    {!loading && <ArrowRightIcon size={16} />}
+                  </button>
+                </form>
+
+                {message && (
+                  <div
+                    role="status"
+                    className={`auth-status ${isError ? "is-error" : ""}`}
+                  >
+                    {message}
+                  </div>
                 )}
 
-                <label className="field">
-                  <span className="field-label">Email address</span>
-                  <input
-                    ref={emailInputRef}
-                    className="input"
-                    type="email"
-                    value={email}
-                    onChange={(event) => setEmail(event.target.value)}
-                    placeholder="you@college.edu"
-                    autoComplete="email"
-                    required
-                  />
-                </label>
-
-                <label className="field">
-                  <span className="field-label">Password</span>
-                  <input
-                    className="input"
-                    type="password"
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
-                    placeholder="At least 6 characters"
-                    autoComplete={isLogin ? "current-password" : "new-password"}
-                    minLength={6}
-                    required
-                  />
-                </label>
-
-                <button
-                  className="btn btn-primary btn-lg btn-block"
-                  type="submit"
-                  disabled={loading}
-                >
-                  {loading
-                    ? "Please wait..."
-                    : isLogin
-                      ? "Log in to workspace"
-                      : "Create free student account"}
-                  {!loading && <ArrowRightIcon size={16} />}
-                </button>
-              </form>
-
-              {message && (
-                <div
-                  role="status"
-                  className={`auth-status ${isError ? "is-error" : ""}`}
-                >
-                  {message}
-                </div>
-              )}
-
-              <p className="auth-footer-note">
-                {isLogin ? "New to SkillSync?" : "Already have an account?"}{" "}
-                <button
-                  type="button"
-                  className="link-btn"
-                  onClick={() => {
-                    setIsLogin(!isLogin);
-                    setMessage("");
-                    setIsError(false);
-                  }}
-                >
-                  {isLogin ? "Create an account" : "Log in"}
-                </button>
-              </p>
+                <p className="auth-footer-note">
+                  {isLogin ? "New to SkillSync?" : "Already have an account?"}{" "}
+                  <button
+                    type="button"
+                    className="link-btn"
+                    onClick={() => {
+                      setIsLogin(!isLogin);
+                      setMessage("");
+                      setIsError(false);
+                    }}
+                  >
+                    {isLogin ? "Create an account" : "Log in"}
+                  </button>
+                </p>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* POPULAR SKILL CATEGORIES */}
+        {/* SKILL CATEGORIES */}
         <section id="categories" className="landing-section">
-          <div className="landing-container">
+          <div className="landing-container reveal-section" data-reveal>
             <div className="landing-section-head">
               <div>
-                <span className="landing-eyebrow">Skill Marketplace</span>
-                <h2>Explore popular collaboration categories</h2>
+                <span className="landing-eyebrow">Skill Directory</span>
+                <h2>Explore collaboration tracks</h2>
                 <p>
-                  Click any track to join and filter verified students with matching
-                  capabilities.
+                  Select any discipline to sign in and filter verified students
+                  by matching capabilities.
                 </p>
               </div>
               <button
@@ -494,14 +710,15 @@ export default function Auth() {
               </button>
             </div>
 
-            <div className="categories-grid">
-              {CATEGORIES.map((category) => {
+            <div className="categories-grid reveal-stagger">
+              {CATEGORIES.map((category, idx) => {
                 const Icon = category.icon;
                 const active = selectedCategory === category.id;
                 return (
                   <button
                     key={category.id}
                     type="button"
+                    style={{ "--reveal-i": idx }}
                     className={`category-card ${active ? "is-highlighted" : ""}`}
                     onClick={() => {
                       setSelectedCategory(category.id);
@@ -513,7 +730,7 @@ export default function Auth() {
                     }}
                   >
                     <div className="category-icon-box">
-                      <Icon size={22} />
+                      <Icon size={20} />
                     </div>
                     <h3>{category.title}</h3>
                     <p>{category.description}</p>
@@ -531,25 +748,63 @@ export default function Auth() {
           </div>
         </section>
 
-        {/* SAMPLE CAMPUS SPOTLIGHTS */}
-        <section id="spotlights" className="landing-section landing-section--alt">
-          <div className="landing-container">
+        {/* HOW IT WORKS */}
+        <section
+          id="how-it-works"
+          className="landing-section landing-section--alt"
+        >
+          <div className="landing-container reveal-section" data-reveal>
             <div className="landing-section-head">
               <div>
-                <span className="landing-eyebrow">Discovery Preview</span>
-                <h2>What student profiles look like inside SkillSync</h2>
+                <span className="landing-eyebrow">Workflow</span>
+                <h2>From sign-up to shipping in four steps</h2>
+              </div>
+            </div>
+
+            <div className="steps-grid reveal-stagger">
+              {HOW_IT_WORKS.map((item, idx) => (
+                <article
+                  key={item.step}
+                  className="step-card"
+                  style={{ "--reveal-i": idx }}
+                >
+                  <span className="step-num">{item.step}</span>
+                  <h3>{item.title}</h3>
+                  <p>{item.body}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* STUDENT COLLABORATION SHOWCASE */}
+        <section id="spotlights" className="landing-section">
+          <div className="landing-container reveal-section" data-reveal>
+            <div className="landing-section-head">
+              <div>
+                <span className="landing-eyebrow">Collaboration Preview</span>
+                <h2>How student profiles connect across campuses</h2>
                 <p>
-                  Illustrative collaborator profiles showing how skills, academic
-                  details, and availability come together.
+                  Illustrative collaborator profiles showing how verified
+                  skills, academic details, and availability align.
                 </p>
               </div>
             </div>
 
-            <div className="spotlight-grid">
-              {SAMPLE_SPOTLIGHTS.map((item) => (
-                <article key={item.name} className="spotlight-card">
+            <div className="spotlight-grid reveal-stagger">
+              {SAMPLE_SPOTLIGHTS.map((item, idx) => (
+                <article
+                  key={item.name}
+                  className="spotlight-card"
+                  style={{ "--reveal-i": idx }}
+                >
                   <div className="spotlight-head">
-                    <Avatar name={item.name} seed={item.name} size={46} />
+                    <Avatar
+                      name={item.name}
+                      seed={item.name}
+                      size={44}
+                      radius={10}
+                    />
                     <div className="spotlight-meta">
                       <h3>{item.name}</h3>
                       <p>{item.branch}</p>
@@ -574,22 +829,60 @@ export default function Auth() {
           </div>
         </section>
 
-        {/* HOW IT WORKS */}
-        <section id="how-it-works" className="landing-section">
-          <div className="landing-container">
+        {/* PROJECT SHOWCASE */}
+        <section
+          id="projects"
+          ref={projectsSectionRef}
+          className="landing-section landing-section--alt"
+        >
+          <div className="landing-container reveal-section" data-reveal>
             <div className="landing-section-head">
               <div>
-                <span className="landing-eyebrow">How SkillSync Works</span>
-                <h2>From sign-up to shipping in four steps</h2>
+                <span className="landing-eyebrow">Project Blueprints</span>
+                <h2>Built for multi-role campus teams</h2>
+                <p>
+                  Assemble teammates around clear engineering, design, and
+                  research roles — from weekend hackathons to full builds.
+                </p>
               </div>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() =>
+                  focusAuth(
+                    "signup",
+                    "Create an account to connect with teammates and build projects."
+                  )
+                }
+              >
+                Start building
+                <ArrowRightIcon size={15} />
+              </button>
             </div>
 
-            <div className="steps-grid">
-              {HOW_IT_WORKS.map((item) => (
-                <article key={item.step} className="step-card">
-                  <span className="step-num">{item.step}</span>
-                  <h3>{item.title}</h3>
-                  <p>{item.body}</p>
+            <div className="showcase-grid reveal-stagger">
+              {PROJECT_SHOWCASE.map((project, idx) => (
+                <article
+                  key={project.title}
+                  className="showcase-card"
+                  style={{ "--reveal-i": idx }}
+                >
+                  <div className="showcase-top">
+                    <span className="tag tag-match">{project.track}</span>
+                    <span className="showcase-cadence">{project.cadence}</span>
+                  </div>
+                  <h3>{project.title}</h3>
+                  <p>{project.summary}</p>
+                  <div className="showcase-roles">
+                    <span className="student-block-label">Typical roles</span>
+                    <div className="tag-row">
+                      {project.roles.map((role) => (
+                        <span key={role} className="tag">
+                          {role}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
                 </article>
               ))}
             </div>
@@ -597,8 +890,8 @@ export default function Auth() {
         </section>
 
         {/* WHY JOIN + BOTTOM CTA */}
-        <section id="why-skillsync" className="landing-section landing-section--alt">
-          <div className="landing-container">
+        <section id="why-skillsync" className="landing-section">
+          <div className="landing-container reveal-section" data-reveal>
             <div className="landing-section-head">
               <div>
                 <span className="landing-eyebrow">Why Students Join</span>
@@ -606,11 +899,15 @@ export default function Auth() {
               </div>
             </div>
 
-            <div className="why-grid">
-              {WHY_JOIN.map((item) => {
+            <div className="why-grid reveal-stagger">
+              {WHY_JOIN.map((item, idx) => {
                 const Icon = item.icon;
                 return (
-                  <article key={item.title} className="why-card">
+                  <article
+                    key={item.title}
+                    className="why-card"
+                    style={{ "--reveal-i": idx }}
+                  >
                     <div className="why-icon">
                       <Icon size={20} />
                     </div>
@@ -623,8 +920,9 @@ export default function Auth() {
               })}
             </div>
 
-            <div className="landing-cta-box" style={{ marginTop: 44 }}>
-              <div>
+            <div className="landing-cta-box" style={{ marginTop: 48 }}>
+              <MonochromeDividerArtwork />
+              <div className="landing-cta-content">
                 <h2>Ready to meet your next project partner?</h2>
                 <p>
                   Create your SkillSync profile in under two minutes and join a
@@ -633,10 +931,11 @@ export default function Auth() {
               </div>
               <button
                 type="button"
-                className="btn btn-lime btn-lg"
+                className="btn btn-primary btn-lg"
+                style={{ position: "relative", zIndex: 1 }}
                 onClick={() => focusAuth("signup")}
               >
-                Get started free
+                Get Started
                 <ArrowRightIcon size={17} />
               </button>
             </div>
@@ -646,8 +945,18 @@ export default function Auth() {
 
       <footer className="landing-footer">
         <div className="landing-container landing-footer-inner">
-          <span>© {new Date().getFullYear()} SkillSync. Built for college builders.</span>
-          <span>Verified Student Network · React + Supabase</span>
+          <div className="landing-footer-brand">
+            <BrandLogo dark showTagline={false} />
+            <span>
+              © {new Date().getFullYear()} SkillSync. Built for college builders.
+            </span>
+          </div>
+          <div className="landing-footer-links">
+            <a href="#categories">Skills</a>
+            <a href="#how-it-works">Workflow</a>
+            <a href="#spotlights">Collaboration</a>
+            <a href="#projects">Projects</a>
+          </div>
         </div>
       </footer>
     </div>
