@@ -1,4 +1,5 @@
-﻿import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import ProjectsHub from "./components/ProjectsHub";
 import indianInstitutions from "./data/indianInstitutions.json";
 import { supabase } from "./supabase";
 import Auth from "./Auth";
@@ -23,6 +24,7 @@ import {
 import MessagesView from "./components/MessagesView";
 import ProfileWizardModal from "./components/ProfileWizardModal";
 import StudentCard, { formatAcademicStatus } from "./components/StudentCard";
+import OverviewHero from "./components/OverviewHero";
 import StudentProfileModal from "./components/StudentProfileModal";
 import {
   EmptyState,
@@ -1450,63 +1452,24 @@ const pageTitle =
           {/* ==================== OVERVIEW ==================== */}
           {activeSection === "overview" && (
             <div className="animate-in" style={{ display: "grid", gap: 22 }}>
-              <section className="overview-hero">
-                <div className="overview-hero-copy">
-                  <div className="hero-kicker">
-                    <span className="hero-kicker-dot" />
-                    Your Campus Collaboration Hub
-                  </div>
-                  <h2>
-                    Welcome back, {profile.name || "student"}
-                  </h2>
-                  <p>
-                    {canAccessNetwork
-                      ? "Browse verified students across campuses, match on complementary skills, and turn ideas into active collaborations."
-                      : "Keep your academic profile updated while your verification status is reviewed."}
-                  </p>
-                  <div className="overview-hero-actions">
-                    <button
-                      type="button"
-                      className="btn btn-lime"
-                      onClick={() => navigateTo("discover")}
-                    >
-                      Discover students
-                      <ArrowRightIcon size={15} />
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-ghost-dark"
-                      onClick={() => {
-                        setProfileStep(1);
-                        setShowProfileForm(true);
-                      }}
-                    >
-                      Update skills &amp; interests
-                    </button>
-                  </div>
-                </div>
-
-                <div className="overview-hero-panel">
-                  <div className="overview-hero-panel-row">
-                    <span>Academic status</span>
-                    <strong>
-                      {formatAcademicStatus(profile.year) || "Not set"}
-                    </strong>
-                  </div>
-                  <div className="overview-hero-panel-row">
-                    <span>Availability</span>
-                    <strong>{profile.availability || "Flexible"}</strong>
-                  </div>
-                  <div className="overview-hero-panel-row">
-                    <span>Skills listed</span>
-                    <strong>{profile.skills.length}</strong>
-                  </div>
-                  <div className="overview-hero-panel-row">
-                    <span>Active connections</span>
-                    <strong>{connectedStudents.length}</strong>
-                  </div>
-                </div>
-              </section>
+              <OverviewHero
+                userName={profile.name || "student"}
+                unlocked={canAccessNetwork}
+                items={[
+                  { label: "Add your name", done: Boolean(profile.name) },
+                  { label: "Add your institution", done: Boolean(profile.college) },
+                  { label: "Add your course & department", done: Boolean(profile.branch) },
+                  { label: "Add your academic year", done: Boolean(profile.year) },
+                  { label: "Add at least 3 skills", done: profile.skills.length >= 3 },
+                  { label: "Add at least 3 interests", done: profile.interests.length >= 3 },
+                ]}
+                onPrimary={() => navigateTo("discover")}
+                onSecondary={() => navigateTo("projects")}
+                onCompleteProfile={() => {
+                  setProfileStep(1);
+                  setShowProfileForm(true);
+                }}
+              />
 
               <section className="kpi-grid" aria-label="Workspace metrics">
                 <div className="kpi-card">
@@ -1895,210 +1858,14 @@ const pageTitle =
           )}
 
           {/* ==================== PROJECTS ==================== */}
-          {activeSection === "projects" && (
-            <div className="animate-in" style={{ display: "grid", gap: 22 }}>
-              <section className="overview-hero">
-                <div className="overview-hero-copy">
-                  <div className="hero-kicker">
-                    <span className="hero-kicker-dot" />
-                    Team Formation &amp; Kickoff
-                  </div>
-                  <h2>Build projects with your SkillSync network</h2>
-                  <p>
-                    Find teammates with complementary skills in Discover,
-                    connect with them, and kick off your project build directly
-                    in Messages.
-                  </p>
-                  <div className="overview-hero-actions">
-                    <button
-                      type="button"
-                      className="btn btn-lime"
-                      onClick={() => navigateTo("discover")}
-                    >
-                      Find collaborators
-                      <ArrowRightIcon size={15} />
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-ghost-dark"
-                      onClick={() => navigateTo("messages")}
-                    >
-                      Open team chats
-                    </button>
-                  </div>
-                </div>
 
-                <div className="overview-hero-panel">
-                  <div className="overview-hero-panel-row">
-                    <span>Your skills</span>
-                    <strong>{profile.skills.length}</strong>
-                  </div>
-                  <div className="overview-hero-panel-row">
-                    <span>Your interests</span>
-                    <strong>{profile.interests.length}</strong>
-                  </div>
-                  <div className="overview-hero-panel-row">
-                    <span>Ready connections</span>
-                    <strong>{connectedStudents.length}</strong>
-                  </div>
-                </div>
-              </section>
-
-              <section className="overview-two-col">
-                <div className="card" style={{ display: "grid", gap: 14 }}>
-                  <div className="section-bar">
-                    <div>
-                      <h3 style={{ fontSize: "1.1rem" }}>Your project skills</h3>
-                      <p style={{ fontSize: "0.84rem" }}>
-                        Capabilities teammates can rely on when collaborating
-                        with you.
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      className="btn btn-secondary btn-sm"
-                      onClick={() => {
-                        setProfileStep(2);
-                        setShowProfileForm(true);
-                      }}
-                    >
-                      Update
-                    </button>
-                  </div>
-                  <div className="tag-row">
-                    {profile.skills.length > 0 ? (
-                      profile.skills.map((skill) => (
-                        <span key={skill} className="tag tag-skill">
-                          {skill}
-                        </span>
-                      ))
-                    ) : (
-                      <p style={{ color: "var(--muted)", fontSize: "0.875rem" }}>
-                        Add skills to your profile to help collaborators find
-                        you.
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                <div className="card" style={{ display: "grid", gap: 14 }}>
-                  <div className="section-bar">
-                    <div>
-                      <h3 style={{ fontSize: "1.1rem" }}>
-                        Your project interests
-                      </h3>
-                      <p style={{ fontSize: "0.84rem" }}>
-                        Themes and goals you want to build around.
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      className="btn btn-secondary btn-sm"
-                      onClick={() => {
-                        setProfileStep(3);
-                        setShowProfileForm(true);
-                      }}
-                    >
-                      Update
-                    </button>
-                  </div>
-                  <div className="tag-row">
-                    {profile.interests.length > 0 ? (
-                      profile.interests.map((interest) => (
-                        <span key={interest} className="tag tag-interest">
-                          {interest}
-                        </span>
-                      ))
-                    ) : (
-                      <p style={{ color: "var(--muted)", fontSize: "0.875rem" }}>
-                        Pick interests like Hackathons, Startups, or Open Source.
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </section>
-
-              <section style={{ display: "grid", gap: 14 }}>
-                <div className="section-bar">
-                  <div>
-                    <h2>Explore collaborators by project track</h2>
-                    <p>
-                      Select a track to jump straight to students matching that
-                      focus.
-                    </p>
-                  </div>
-                </div>
-                <div className="projects-tracks-grid">
-                  {PROJECT_TRACKS.map((track) => (
-                    <button
-                      key={track.title}
-                      type="button"
-                      className="track-card"
-                      onClick={() =>
-                        exploreWithQuery({ queryText: track.query })
-                      }
-                    >
-                      <span className="tag tag-match" style={{ width: "fit-content" }}>
-                        {track.query}
-                      </span>
-                      <h3>{track.title}</h3>
-                      <p>{track.description}</p>
-                      <span className="link-btn" style={{ marginTop: 4 }}>
-                        Find teammates <ArrowRightIcon size={14} />
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </section>
-
-              <section style={{ display: "grid", gap: 14 }}>
-                <div className="section-bar">
-                  <div>
-                    <h2>Connected teammates ready to message</h2>
-                    <p>
-                      Start a conversation with your accepted connections to
-                      scope and launch a project.
-                    </p>
-                  </div>
-                </div>
-
-                {connectedStudents.length === 0 ? (
-                  <EmptyState
-                    icon={<UsersIcon size={24} />}
-                    title="No connected teammates yet"
-                    description="Send connection requests in Discover Students to assemble your project team."
-                    action={
-                      <button
-                        type="button"
-                        className="btn btn-primary"
-                        onClick={() => navigateTo("discover")}
-                      >
-                        Discover students
-                      </button>
-                    }
-                  />
-                ) : (
-                  <div className="students-grid">
-                    {connectedStudents.map((student) => (
-                      <StudentCard
-                        key={student.id}
-                        student={student}
-                        currentUserId={session.user.id}
-                        currentUserSkills={profile.skills}
-                        connectionRequests={connectionRequests}
-                        connectionActionLoading={connectionActionLoading}
-                        onConnect={sendConnectionRequest}
-                        onViewProfile={setSelectedStudent}
-                        onMessage={openChat}
-                        onOpenConnections={() => navigateTo("connections")}
-                      />
-                    ))}
-                  </div>
-                )}
-              </section>
-            </div>
-          )}
-
+{/* ==================== PROJECTS ==================== */}
+{activeSection === "projects" && (
+  <ProjectsHub
+    userId={session.user.id}
+    onDiscover={() => navigateTo("discover")}
+  />
+)}
           {/* ==================== CONNECTIONS ==================== */}
           {activeSection === "connections" && (
             <div className="animate-in" style={{ display: "grid", gap: 22 }}>

@@ -1,5 +1,4 @@
-﻿import StudentVerificationForm from "./StudentVerificationForm";
-import { ShieldCheckIcon, SparklesIcon } from "./Icons";
+import { AlertCircleIcon, ShieldCheckIcon, SparklesIcon } from "./Icons";
 
 export function EmptyState({ icon, title, description, action = null }) {
   return (
@@ -61,7 +60,7 @@ export function VerificationBanner({
       role="status"
     >
       <div className="verification-banner-body">
-        <ShieldCheckIcon size={22} />
+        {isRejected ? <AlertCircleIcon size={22} /> : <ShieldCheckIcon size={22} />}
         <div>
           <h3>
             {isRejected
@@ -90,4 +89,3 @@ export function VerificationBanner({
     </div>
   );
 }
-

@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { supabase } from "../supabase";
+import { supabase } from "../lib/supabase";
 
 export default function StudentVerificationForm({
   verification,

@@ -550,7 +550,10 @@
   --my: 0;
   position: relative;
   overflow: hidden;
-  background: radial-gradient(ellipse 85% 90% at 68% 45%, #16161b 0%, #0b0b0e 65%, #09090b 100%);
+  /* Keep the hero evenly lit; avoid the heavy dark falloff near the lower edge. */
+  background:
+    radial-gradient(ellipse 78% 88% at 70% 42%, rgba(38, 38, 44, 0.62) 0%, rgba(20, 20, 25, 0.32) 48%, transparent 78%),
+    linear-gradient(180deg, #101014 0%, #0e0e12 58%, #101014 100%);
   color: var(--ink);
   padding: 64px 0 76px;
   border-bottom: 1px solid var(--line);
@@ -579,7 +582,8 @@
   position: absolute;
   inset: 0;
   z-index: 2;
-  background: radial-gradient(circle at 26% 48%, rgba(9, 9, 11, 0.34) 0%, transparent 58%);
+  /* Subtle text-side contrast only; no full-hero darkening or bottom vignette. */
+  background: radial-gradient(ellipse 52% 70% at 24% 46%, rgba(9, 9, 11, 0.12) 0%, transparent 76%);
   pointer-events: none;
 }
 
@@ -766,28 +770,6 @@
 
 .landing-hero-copy {
   min-width: 0;
-}
-
-.hero-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 13px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--line-strong);
-  color: var(--ink-2);
-  font-size: 0.725rem;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-}
-
-.hero-kicker-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--ink);
 }
 
 .landing-hero h1 {
@@ -3028,6 +3010,13 @@
 }
 
 
+/* Phase 2 profile wizard additions */
+.custom-tag-entry { display: flex; gap: 10px; align-items: center; }
+.custom-tag-entry .input { flex: 1; min-width: 0; }
+.field-hint, .institution-request-note { color: var(--muted); font-size: .82rem; line-height: 1.5; }
+.institution-request-note { padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); display: grid; gap: 8px; }
+@media (max-width: 560px) { .custom-tag-entry { align-items: stretch; flex-direction: column; } .custom-tag-entry .btn { width: 100%; } }
+
 /* ==================== PROJECTS HUB ==================== */
 .projects-hub { display: grid; gap: 28px; }
 .projects-hub-hero { position: relative; overflow: hidden; display: flex; justify-content: space-between; align-items: center; gap: 32px; min-height: 280px; padding: clamp(26px, 4vw, 48px); border: 1px solid var(--line-strong); border-radius: 22px; background: radial-gradient(ellipse at 82% 5%, rgba(255,255,255,.13), transparent 42%), linear-gradient(125deg,#17171b 0%,#0d0d10 70%); }
@@ -3119,4 +3108,301 @@
 .projects-owner-controls .projects-form-actions { flex-wrap:wrap; justify-content:flex-start; }
 .btn-danger { border:1px solid rgba(255,255,255,.28); background:#2a171a; color:#ffe7e7; }
 .btn-danger:hover { background:#402025; }
+/* =========================================
+   SKILLSYNC — PREMIUM MONOCHROME DASHBOARD
+========================================= */
 
+.overview-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 500px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 365px;
+  align-items: center;
+  gap: 48px;
+  padding: 64px;
+  border: 1px solid #303034;
+  border-radius: 26px;
+  background:
+    radial-gradient(ellipse at 78% 0%, rgba(255,255,255,.10), transparent 42%),
+    linear-gradient(135deg, #19191c 0%, #101012 58%, #09090b 100%);
+  color: #f5f5f7;
+}
+
+.overview-hero-art {
+  position: absolute;
+  z-index: -1;
+  width: 580px;
+  height: 580px;
+  top: -350px;
+  right: 12%;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 44px rgba(255,255,255,.018),
+    0 0 0 90px rgba(255,255,255,.018);
+  pointer-events: none;
+}
+
+.overview-hero-copy {
+  position: relative;
+  z-index: 1;
+  max-width: 680px;
+}
+
+.hero-kicker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #aaaab2;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.hero-kicker-dot {
+  display: inline-block;
+  flex: 0 0 9px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #f1f1f3;
+  box-shadow: 0 0 12px rgba(255,255,255,.3);
+}
+
+.overview-greeting {
+  margin: 32px 0 16px;
+  color: #c4c4ca;
+  font-size: 17px;
+}
+
+.overview-hero-copy h2 {
+  margin: 0;
+  color: #f7f7f8;
+  font-size: clamp(44px, 5vw, 70px);
+  font-weight: 800;
+  letter-spacing: -4px;
+  line-height: 1.02;
+}
+
+.overview-hero-copy h2 span {
+  color: #85858e;
+}
+
+.overview-description {
+  max-width: 620px;
+  margin: 24px 0 32px;
+  color: #a3a3ad;
+  font-size: 17px;
+  line-height: 1.9;
+}
+
+.overview-hero-actions .btn {
+  min-height: 54px;
+  padding: 0 22px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 750;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.overview-hero-actions .btn-light {
+  border: 1px solid #f1f1f3;
+  background: #f1f1f3;
+  color: #111114;
+}
+
+.overview-hero-actions .btn-light:hover {
+  background: #dcdce1;
+  transform: translateY(-2px);
+}
+
+.overview-hero-actions .btn-ghost-dark {
+  border: 1px solid #414147;
+  background: rgba(255,255,255,.045);
+  color: #f2f2f4;
+}
+
+.overview-hero-actions .btn-ghost-dark:hover {
+  background: rgba(255,255,255,.1);
+}
+
+.overview-network-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 30px;
+  color: #92929b;
+  font-size: 13px;
+}
+
+.overview-network-note .hero-kicker-dot {
+  width: 7px;
+  height: 7px;
+  flex-basis: 7px;
+  box-shadow: none;
+  background: #aaaab2;
+}
+
+.profile-progress-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding: 30px 28px;
+  border: 1px solid #303035;
+  border-radius: 22px;
+  background: rgba(12,12,15,.88);
+  box-shadow: 0 22px 70px rgba(0,0,0,.25);
+  backdrop-filter: blur(18px);
+}
+
+.profile-progress-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.profile-progress-eyebrow {
+  color: #aaaab2;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.profile-progress-heading h3 {
+  max-width: 190px;
+  margin: 14px 0 0;
+  color: #f2f2f4;
+  font-size: 21px;
+  line-height: 1.35;
+  letter-spacing: -.7px;
+}
+
+.profile-progress-heading strong {
+  color: #f6f6f8;
+  font-size: 35px;
+  letter-spacing: -2px;
+}
+
+.profile-progress-track {
+  height: 7px;
+  margin-top: 26px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #303036;
+}
+
+.profile-progress-track > div {
+  height: 100%;
+  border-radius: inherit;
+  background: #f0f0f2;
+  transition: width .35s ease;
+}
+
+.profile-progress-caption {
+  margin: 12px 0 22px;
+  color: #888891;
+  font-size: 13px;
+}
+
+.profile-progress-checklist {
+  display: grid;
+  gap: 14px;
+}
+
+.profile-check-row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  color: #c6c6cc;
+  font-size: 14px;
+}
+
+.profile-check {
+  display: grid;
+  place-items: center;
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  border: 1px solid #55555d;
+  border-radius: 50%;
+  color: transparent;
+  font-size: 14px;
+}
+
+.profile-check.done {
+  border-color: #eeeeF0;
+  background: #eeeeF0;
+  color: #151518;
+}
+
+.profile-complete-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 26px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #f1f1f3;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.profile-complete-link span {
+  font-size: 20px;
+  transition: transform .2s ease;
+}
+
+.profile-complete-link:hover span {
+  transform: translateX(5px);
+}
+
+/* Responsive layout */
+
+@media (max-width: 1050px) {
+  .overview-hero {
+    grid-template-columns: minmax(0, 1fr) 310px;
+    gap: 28px;
+    padding: 42px;
+  }
+}
+
+@media (max-width: 760px) {
+  .overview-hero {
+    grid-template-columns: 1fr;
+    min-height: auto;
+    padding: 30px 22px;
+    gap: 34px;
+  }
+
+  .overview-hero-copy h2 {
+    font-size: clamp(42px, 11vw, 58px);
+    letter-spacing: -2.5px;
+  }
+
+  .overview-description {
+    font-size: 15px;
+  }
+
+  .profile-progress-card {
+    max-width: none;
+    padding: 24px 20px;
+  }
+
+  .overview-hero-actions {
+    flex-direction: column;
+  }
+
+  .overview-hero-actions .btn {
+    width: 100%;
+  }
+}

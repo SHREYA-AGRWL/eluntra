@@ -16,8 +16,12 @@ export default function ProfileWizardModal({
   onSave,
   onClose,
   onToast,
+  onRequestInstitution,
 }) {
   const [collegeDropdownOpen, setCollegeDropdownOpen] = useState(false);
+  const [customSkill, setCustomSkill] = useState("");
+  const [customInterest, setCustomInterest] = useState("");
+  const selectedInstitution = institutions.some((inst) => inst.name === profile.college);
 
   const matchingInstitutions = useMemo(() => {
     const query = (profile.college || "").trim().toLowerCase();
@@ -116,7 +120,7 @@ export default function ProfileWizardModal({
                     setProfile({ ...profile, college: event.target.value });
                     setCollegeDropdownOpen(true);
                   }}
-                  placeholder="Search or type your college or university name..."
+                  placeholder="Type to search 2,400+ Indian institutions..."
                   required
                 />
                 {collegeDropdownOpen && matchingInstitutions.length > 0 && (
@@ -142,6 +146,22 @@ export default function ProfileWizardModal({
                 )}
               </div>
 
+              {!selectedInstitution && profile.college.trim() && (
+                <div className="institution-request-note">
+                  Select an institution from the suggestions. If it is missing, you can request its addition below.
+                  <button type="button" className="link" onClick={() => onRequestInstitution(profile.college)}>
+                    Request this institution
+                  </button>
+                </div>
+              )}
+              <label className="field">
+                <span className="field-label">Degree / course</span>
+                <input className="input" value={profile.course || ""} onChange={(event) => setProfile({ ...profile, course: event.target.value })} placeholder="e.g. B.Tech, B.Sc. Biotechnology" required />
+              </label>
+              <label className="field">
+                <span className="field-label">Short bio</span>
+                <textarea className="input" rows={3} maxLength={300} value={profile.bio || ""} onChange={(event) => setProfile({ ...profile, bio: event.target.value })} placeholder="A little about what you enjoy building or learning..." required />
+              </label>
               <div
                 style={{
                   display: "grid",
@@ -228,6 +248,11 @@ export default function ProfileWizardModal({
                   );
                 })}
               </div>
+              <div className="custom-tag-entry">
+                <input className="input" value={customSkill} onChange={(event) => setCustomSkill(event.target.value)} placeholder="Add a custom skill" onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); const value = customSkill.trim(); if (value && !profile.skills.some((item) => item.toLowerCase() === value.toLowerCase())) onToggleArrayValue("skills", value); setCustomSkill(""); } }} />
+                <button type="button" className="btn btn-secondary" onClick={() => { const value = customSkill.trim(); if (value && !profile.skills.some((item) => item.toLowerCase() === value.toLowerCase())) onToggleArrayValue("skills", value); setCustomSkill(""); }}>Add skill</button>
+              </div>
+              <p className="field-hint">Choose at least 3 skills. Custom skills are supported.</p>
             </div>
           )}
 
@@ -258,6 +283,12 @@ export default function ProfileWizardModal({
                 })}
               </div>
 
+              <div className="custom-tag-entry">
+                <input className="input" value={customInterest} onChange={(event) => setCustomInterest(event.target.value)} placeholder="Add a custom interest" onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); const value = customInterest.trim(); if (value && !profile.interests.some((item) => item.toLowerCase() === value.toLowerCase())) onToggleArrayValue("interests", value); setCustomInterest(""); } }} />
+                <button type="button" className="btn btn-secondary" onClick={() => { const value = customInterest.trim(); if (value && !profile.interests.some((item) => item.toLowerCase() === value.toLowerCase())) onToggleArrayValue("interests", value); setCustomInterest(""); }}>Add interest</button>
+              </div>
+              <p className="field-hint">Choose at least 3 interests. Custom interests are supported.</p>
+
               <div className="wizard-summary">
                 <strong style={{ fontSize: "0.9rem" }}>Profile summary</strong>
                 <div>
@@ -268,6 +299,7 @@ export default function ProfileWizardModal({
                   <span style={{ color: "var(--muted)" }}>Institution:</span>{" "}
                   <strong>{profile.college || "Not provided"}</strong>
                 </div>
+                <div><span style={{ color: "var(--muted)" }}>Course:</span> <strong>{profile.course || "Not provided"}</strong></div>
                 <div>
                   <span style={{ color: "var(--muted)" }}>Branch &amp; availability:</span>{" "}
                   <strong>
@@ -301,8 +333,26 @@ export default function ProfileWizardModal({
                 type="button"
                 className="btn btn-primary"
                 onClick={() => {
-                  if (profileStep === 1 && !profile.name.trim()) {
-                    onToast("Please enter your name.");
+                  if (profileStep === 1) {
+                    if (!profile.name.trim() || !profile.course?.trim() || !profile.bio?.trim()) {
+                      onToast("Please complete your name, course, and bio.");
+                      return;
+                    }
+                    if (!institutions.some((inst) => inst.name === profile.college)) {
+                      onToast("Please select an institution from the directory.");
+                      return;
+                    }
+                    if (!profile.branch.trim() || !profile.year) {
+                      onToast("Please complete your department and academic year.");
+                      return;
+                    }
+                  }
+                  if (profileStep === 2 && profile.skills.length < 3) {
+                    onToast("Please select at least 3 skills.");
+                    return;
+                  }
+                  if (profileStep === 3 && profile.interests.length < 3) {
+                    onToast("Please select at least 3 interests.");
                     return;
                   }
                   setProfileStep((step) => Math.min(3, step + 1));
