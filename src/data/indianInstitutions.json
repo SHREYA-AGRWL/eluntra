@@ -4024,5 +4024,89 @@
     "city": "Pune",
     "state": "Maharashtra",
     "source": "User-provided NIRF 2025 list / curated institute additions"
+  },
+  {
+    "name": "VIT Chennai",
+    "city": "Chennai",
+    "state": "Tamil Nadu",
+    "source": "Official VIT campus list"
+  },
+  {
+    "name": "VIT Bhopal University",
+    "city": "Bhopal",
+    "state": "Madhya Pradesh",
+    "source": "Official VIT campus list"
+  },
+  {
+    "name": "VIT-AP University",
+    "city": "Amaravati",
+    "state": "Andhra Pradesh",
+    "source": "Official VIT campus list"
+  },
+  {
+    "name": "SRM Institute of Science and Technology - Kattankulathur Campus",
+    "city": "Kattankulathur",
+    "state": "Tamil Nadu",
+    "source": "SRMIST official campus information"
+  },
+  {
+    "name": "SRM Institute of Science and Technology - Ramapuram Campus",
+    "city": "Chennai",
+    "state": "Tamil Nadu",
+    "source": "SRMIST official campus information"
+  },
+  {
+    "name": "SRM Institute of Science and Technology - Vadapalani Campus",
+    "city": "Chennai",
+    "state": "Tamil Nadu",
+    "source": "SRMIST official campus information"
+  },
+  {
+    "name": "SRM Institute of Science and Technology - Delhi-NCR Campus",
+    "city": "Ghaziabad",
+    "state": "Uttar Pradesh",
+    "source": "SRMIST official campus information"
+  },
+  {
+    "name": "SRM Institute of Science and Technology - Tiruchirappalli Campus",
+    "city": "Tiruchirappalli",
+    "state": "Tamil Nadu",
+    "source": "SRMIST official campus information"
+  },
+  {
+    "name": "SRM Institute of Science and Technology - Baburayanpettai Campus",
+    "city": "Baburayanpettai",
+    "state": "Tamil Nadu",
+    "source": "SRMIST official campus information"
+  },
+  {
+    "name": "All India Institute of Medical Sciences, Darbhanga",
+    "city": "Darbhanga",
+    "state": "Bihar",
+    "source": "PMSSY / Ministry of Health AIIMS list"
+  },
+  {
+    "name": "All India Institute of Medical Sciences, Bilaspur",
+    "city": "Bilaspur",
+    "state": "Himachal Pradesh",
+    "source": "PMSSY / Ministry of Health AIIMS list"
+  },
+  {
+    "name": "All India Institute of Medical Sciences, Majra (Rewari)",
+    "city": "Majra, Rewari",
+    "state": "Haryana",
+    "source": "PMSSY / Ministry of Health AIIMS list"
+  },
+  {
+    "name": "All India Institute of Medical Sciences, Madurai",
+    "city": "Madurai",
+    "state": "Tamil Nadu",
+    "source": "PMSSY / Ministry of Health AIIMS list"
+  },
+  {
+    "name": "All India Institute of Medical Sciences, Awantipora",
+    "city": "Awantipora",
+    "state": "Jammu and Kashmir",
+    "source": "PMSSY / Ministry of Health AIIMS list"
   }
 ]
