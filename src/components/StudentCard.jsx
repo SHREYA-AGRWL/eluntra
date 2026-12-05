@@ -69,7 +69,7 @@ export default function StudentCard({
             </h3>
             <span
               className="verified-tick"
-              title="Verified SkillSync student"
+              title="Verified Eluntra student"
               aria-label="Verified student"
             >
               <ShieldCheckIcon size={16} />

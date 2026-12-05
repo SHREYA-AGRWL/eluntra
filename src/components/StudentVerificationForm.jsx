@@ -112,7 +112,7 @@ export default function StudentVerificationForm({
     <div className="verification-form">
       <h3>Student Verification</h3>
       <p>
-        Verify your student identity to unlock all SkillSync features.
+        Verify your student identity to unlock all Eluntra features.
       </p>
 
       {isRejected && verification?.rejection_reason && (

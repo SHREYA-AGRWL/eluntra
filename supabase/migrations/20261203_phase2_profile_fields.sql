@@ -1,4 +1,4 @@
--- SkillSync Phase 2: profile enrichment and institution requests.
+-- Eluntra Phase 2: profile enrichment and institution requests.
 -- Review and apply to the TEST Supabase project first. Do not run on production without approval.
 
 alter table public.profiles

@@ -124,7 +124,7 @@ export default function HeroParticleCanvas({ containerRef }) {
           dispersed[i3 + 1] = yA * radiusA * 0.85;
           dispersed[i3 + 2] = Math.sin(thetaA) * rA * radiusA;
 
-          // State B: Interlocking SkillSync orbital rings + central geodesic core
+          // State B: Interlocking Eluntra orbital rings + central geodesic core
           if (i < count * 0.48) {
             // Outer primary ring
             const angle = (i / (count * 0.48)) * Math.PI * 2 * 3;

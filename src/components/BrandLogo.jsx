@@ -35,22 +35,13 @@ export function Avatar({ name, seed, size = 46, radius = 12 }) {
   );
 }
 
-export function BrandLogo({ dark = true, showTagline = true }) {
+export function BrandLogo({ dark = true, showTagline = false }) {
   return (
-    <div className={`ss-brand ${dark ? "ss-brand--dark" : ""}`}>
-      <span className="ss-brand-mark" aria-hidden="true">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-          <circle cx="9" cy="12" r="5" stroke="currentColor" strokeWidth="2.1" />
-          <circle cx="15" cy="12" r="5" stroke="currentColor" strokeOpacity="0.55" strokeWidth="2.1" />
-          <circle cx="12" cy="12" r="1.75" fill="currentColor" />
-        </svg>
-      </span>
+    <div className={`ss-brand ${dark ? "ss-brand--dark" : ""}`} aria-label="Eluntra">
       <span className="ss-brand-text">
-        <span className="ss-brand-name">
-          skill<span>sync</span>
-        </span>
+        <span className="ss-brand-name">ELUNTRA</span>
         {showTagline && (
-          <small className="ss-brand-sub">Verified Campus Network</small>
+          <small className="ss-brand-sub">Different Minds. One Possibility.</small>
         )}
       </span>
     </div>

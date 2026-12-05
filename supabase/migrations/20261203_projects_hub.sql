@@ -1,4 +1,4 @@
--- SkillSync Projects Hub
+-- Eluntra Projects Hub
 -- Apply ONLY to the TEST Supabase project after reviewing the existing schema.
 
 CREATE TABLE IF NOT EXISTS public.projects (
@@ -152,7 +152,7 @@ USING (user_id = auth.uid())
 WITH CHECK (user_id = auth.uid());
 
 -- Keep role capacity accurate when an owner accepts an application.
-CREATE OR REPLACE FUNCTION public.skillsync_fill_project_role()
+CREATE OR REPLACE FUNCTION public.eluntra_fill_project_role()
 RETURNS TRIGGER
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -172,6 +172,6 @@ $$;
 DROP TRIGGER IF EXISTS project_application_accept_fills_role ON public.project_applications;
 CREATE TRIGGER project_application_accept_fills_role
 AFTER UPDATE OF status ON public.project_applications
-FOR EACH ROW EXECUTE FUNCTION public.skillsync_fill_project_role();
+FOR EACH ROW EXECUTE FUNCTION public.eluntra_fill_project_role();
 
 NOTIFY pgrst, 'reload schema';

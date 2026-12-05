@@ -1,4 +1,4 @@
-# SkillSync Projects Hub setup
+# Eluntra Projects Hub setup
 
 This build adds a real Projects Hub to the existing Phase 2 application.
 

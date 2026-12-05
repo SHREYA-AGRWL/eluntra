@@ -2267,7 +2267,7 @@ const pageTitle =
                                     sender?.college,
                                   ]
                                     .filter(Boolean)
-                                    .join(" · ") || "Verified SkillSync student"}
+                                    .join(" · ") || "Verified Eluntra student"}
                                 </p>
                               </div>
                             </div>

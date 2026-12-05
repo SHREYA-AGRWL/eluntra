@@ -1,4 +1,4 @@
--- SkillSync Projects Hub: application deadlines and owner deletion.
+-- Eluntra Projects Hub: application deadlines and owner deletion.
 -- Apply in the TEST Supabase project before deploying this frontend update.
 
 ALTER TABLE public.projects

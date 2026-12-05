@@ -321,7 +321,7 @@ export default function Auth({ passwordRecovery = false, onPasswordRecoveryCompl
     }
     focusAuth(
       "signup",
-      `Join SkillSync or log in to discover verified students skilled in "${term}".`
+      `Join Eluntra or log in to discover verified students skilled in "${term}".`
     );
   }
 
@@ -458,7 +458,7 @@ export default function Auth({ passwordRecovery = false, onPasswordRecoveryCompl
       <header className="landing-header">
         <div className="landing-scroll-progress" aria-hidden="true" />
         <div className="landing-container landing-nav-inner">
-          <a href="#top" aria-label="SkillSync Home">
+          <a href="#top" aria-label="Eluntra Home">
             <BrandLogo dark showTagline={false} />
           </a>
 
@@ -694,13 +694,13 @@ export default function Auth({ passwordRecovery = false, onPasswordRecoveryCompl
                         ? "Reset your password"
                         : isLogin
                           ? "Welcome back"
-                          : "Join SkillSync"}
+                          : "Join Eluntra"}
                   </h2>
                   <p>
                     {isPasswordRecovery
                       ? passwordUpdated
-                        ? "Your new password is ready. Continue to your SkillSync workspace."
-                        : "Choose a new password for your SkillSync account."
+                        ? "Your new password is ready. Continue to your Eluntra workspace."
+                        : "Choose a new password for your Eluntra account."
                       : isForgotPassword
                         ? "Enter your registered email address and we'll send you a recovery link."
                         : searchPromptHint
@@ -718,7 +718,7 @@ export default function Auth({ passwordRecovery = false, onPasswordRecoveryCompl
                       className="btn btn-primary btn-lg btn-block"
                       onClick={() => onPasswordRecoveryComplete?.()}
                     >
-                      Continue to SkillSync
+                      Continue to Eluntra
                       <ArrowRightIcon size={16} />
                     </button>
                   </div>
@@ -874,7 +874,7 @@ export default function Auth({ passwordRecovery = false, onPasswordRecoveryCompl
 
                 {!isForgotPassword && !isPasswordRecovery && (
                   <p className="auth-footer-note">
-                    {isLogin ? "New to SkillSync?" : "Already have an account?"}{" "}
+                    {isLogin ? "New to Eluntra?" : "Already have an account?"}{" "}
                     <button
                       type="button"
                       className="link-btn"
@@ -1095,7 +1095,7 @@ export default function Auth({ passwordRecovery = false, onPasswordRecoveryCompl
         </section>
 
         {/* WHY JOIN + BOTTOM CTA */}
-        <section id="why-skillsync" className="landing-section">
+        <section id="why-eluntra" className="landing-section">
           <div className="landing-container reveal-section" data-reveal>
             <div className="landing-section-head">
               <div>
@@ -1130,7 +1130,7 @@ export default function Auth({ passwordRecovery = false, onPasswordRecoveryCompl
               <div className="landing-cta-content">
                 <h2>Ready to meet your next project partner?</h2>
                 <p>
-                  Create your SkillSync profile in under two minutes and join a
+                  Create your Eluntra profile in under two minutes and join a
                   verified student community built for builders.
                 </p>
               </div>
@@ -1153,7 +1153,7 @@ export default function Auth({ passwordRecovery = false, onPasswordRecoveryCompl
           <div className="landing-footer-brand">
             <BrandLogo dark showTagline={false} />
             <span>
-              © {new Date().getFullYear()} SkillSync. Built for college builders.
+              © {new Date().getFullYear()} Eluntra. Built for college builders.
             </span>
           </div>
           <div className="landing-footer-links">

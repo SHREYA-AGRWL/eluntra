@@ -3,7 +3,7 @@ import { CheckIcon, CloseIcon } from "./Icons";
 
 // TEMPORARY: confirms this exact file is the one running in the browser.
 // Delete this line once the institution request works.
-console.info("[SkillSync] ProfileWizardModal v2 loaded");
+console.info("[Eluntra] ProfileWizardModal v2 loaded");
 
 export default function ProfileWizardModal({
   open,

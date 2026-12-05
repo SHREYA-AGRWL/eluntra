@@ -1,4 +1,4 @@
-﻿-- SkillSync Production Release 1.0
+﻿-- Eluntra Production Release 1.0
 -- Corrective application security migration
 
 REVOKE UPDATE ON public.project_applications FROM authenticated;
@@ -8,7 +8,7 @@ REVOKE UPDATE ON public.project_roles FROM authenticated;
 GRANT UPDATE (role_title, required_skills, spots_total, is_open)
 ON public.project_roles TO authenticated;
 
-CREATE OR REPLACE FUNCTION public.skillsync_validate_application_update()
+CREATE OR REPLACE FUNCTION public.eluntra_validate_application_update()
 RETURNS TRIGGER
 LANGUAGE plpgsql
 SET search_path = public
@@ -71,9 +71,9 @@ ON public.project_applications;
 CREATE TRIGGER validate_project_application_update
 BEFORE UPDATE ON public.project_applications
 FOR EACH ROW
-EXECUTE FUNCTION public.skillsync_validate_application_update();
+EXECUTE FUNCTION public.eluntra_validate_application_update();
 
-CREATE OR REPLACE FUNCTION public.skillsync_fill_project_role()
+CREATE OR REPLACE FUNCTION public.eluntra_fill_project_role()
 RETURNS TRIGGER
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -107,6 +107,6 @@ ON public.project_applications;
 CREATE TRIGGER project_application_accept_fills_role
 AFTER UPDATE OF status ON public.project_applications
 FOR EACH ROW
-EXECUTE FUNCTION public.skillsync_fill_project_role();
+EXECUTE FUNCTION public.eluntra_fill_project_role();
 
 NOTIFY pgrst, 'reload schema';
