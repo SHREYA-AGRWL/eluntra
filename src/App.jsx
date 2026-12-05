@@ -164,6 +164,8 @@ export default function App() {
   const [verification, setVerification] = useState(null);
   const [verificationLoading, setVerificationLoading] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [institutions, setInstitutions] = useState(indianInstitutions);
+  const [institutionsLoading, setInstitutionsLoading] = useState(false);
 
   const [profile, setProfile] = useState(EMPTY_PROFILE);
   const [profileExists, setProfileExists] = useState(false);
@@ -179,6 +181,10 @@ export default function App() {
   const [adminVerificationLoading, setAdminVerificationLoading] = useState(false);
   const [adminVerificationError, setAdminVerificationError] = useState("");
   const [verificationActionLoading, setVerificationActionLoading] = useState("");
+  const [adminInstitutionRequests, setAdminInstitutionRequests] = useState([]);
+  const [adminInstitutionLoading, setAdminInstitutionLoading] = useState(false);
+  const [adminInstitutionError, setAdminInstitutionError] = useState("");
+  const [institutionActionLoading, setInstitutionActionLoading] = useState("");
 
   const [search, setSearch] = useState("");
   const [branchFilter, setBranchFilter] = useState("All branches");
@@ -284,7 +290,42 @@ export default function App() {
   session?.user?.id,
   session?.user?.app_metadata?.role,
  ]);
+ // Load approved institutions from Supabase.
+useEffect(() => {
+  if (!session?.user?.id) {
+    setInstitutions(indianInstitutions);
+    return;
+  }
 
+  let cancelled = false;
+
+  async function loadInstitutions() {
+    setInstitutionsLoading(true);
+
+    const { data, error } = await supabase
+      .from("institutions")
+      .select("id, name, city, state")
+      .eq("is_active", true)
+      .order("name", { ascending: true });
+
+    if (cancelled) return;
+
+    if (error) {
+      console.error("Institution loading failed:", error.message);
+      setInstitutions(indianInstitutions);
+    } else {
+      setInstitutions(data || []);
+    }
+
+    setInstitutionsLoading(false);
+  }
+
+  loadInstitutions();
+
+  return () => {
+    cancelled = true;
+  };
+}, [session?.user?.id]);
   // Load the signed-in user's profile.
 
 
@@ -361,6 +402,46 @@ export default function App() {
       cancelled = true;
     };
   }, [session?.user?.id, isAdmin]);
+
+// Load institution requests for admins.
+useEffect(() => {
+  if (!session?.user?.id || !isAdmin) {
+    setAdminInstitutionRequests([]);
+    setAdminInstitutionLoading(false);
+    return;
+  }
+
+  let cancelled = false;
+
+  async function loadInstitutionRequests() {
+    setAdminInstitutionLoading(true);
+    setAdminInstitutionError("");
+
+    const { data, error } = await supabase
+      .from("institution_requests")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (cancelled) return;
+
+    if (error) {
+      console.error("Institution requests loading failed:", error.message);
+      setAdminInstitutionError(error.message);
+      setAdminInstitutionRequests([]);
+    } else {
+      setAdminInstitutionRequests(data || []);
+    }
+
+    setAdminInstitutionLoading(false);
+  }
+
+  loadInstitutionRequests();
+
+  return () => {
+    cancelled = true;
+  };
+}, [session?.user?.id, isAdmin]);
+
 
   useEffect(() => {
     if (!session?.user?.id) {
@@ -548,9 +629,9 @@ export default function App() {
     }
 
     // Already in the directory? Then there is nothing to request.
-    const alreadyListed = indianInstitutions.some(
-      (inst) => (inst.name || "").trim().toLowerCase() === name.toLowerCase()
-    );
+    const alreadyListed = institutions.some(
+  (inst) => (inst.name || "").trim().toLowerCase() === name.toLowerCase()
+);
 
     if (alreadyListed) {
       setToast(
@@ -676,6 +757,128 @@ export default function App() {
       setVerificationActionLoading("");
     }
   }
+  
+async function approveInstitutionRequest(requestId) {
+  if (!isAdmin || !session?.user?.id) {
+    setToast("Admin access required.");
+    return;
+  }
+
+  const request = adminInstitutionRequests.find(
+    (item) => item.id === requestId
+  );
+
+  if (!request || request.status !== "pending") {
+    setToast("This request cannot be approved.");
+    return;
+  }
+
+  const city = window.prompt("Enter the institution's city (optional):");
+  if (city === null) return;
+
+  const state = window.prompt("Enter the institution's state (optional):");
+  if (state === null) return;
+
+  setInstitutionActionLoading(requestId);
+
+  try {
+    const { error } = await supabase.rpc(
+      "admin_approve_institution_request",
+      {
+        p_request_id: requestId,
+        p_city: city.trim() || null,
+        p_state: state.trim() || null,
+      }
+    );
+
+    if (error) throw error;
+
+    setAdminInstitutionRequests((current) =>
+      current.map((item) =>
+        item.id === requestId
+          ? { ...item, status: "approved" }
+          : item
+      )
+    );
+
+    // Refresh the institution directory.
+    const { data, error: loadError } = await supabase
+      .from("institutions")
+      .select("id, name, city, state")
+      .eq("is_active", true)
+      .order("name", { ascending: true });
+
+    if (loadError) {
+      console.error("Institution refresh failed:", loadError.message);
+    } else {
+      setInstitutions(data || []);
+    }
+
+    setToast("Institution approved and added to the directory!");
+  } catch (error) {
+    console.error("Institution approval failed:", error);
+    setToast(`Couldn't approve institution: ${error.message}`);
+  } finally {
+    setInstitutionActionLoading("");
+  }
+}
+
+async function rejectInstitutionRequest(requestId) {
+  if (!isAdmin || !session?.user?.id) {
+    setToast("Admin access required.");
+    return;
+  }
+
+  const request = adminInstitutionRequests.find(
+    (item) => item.id === requestId
+  );
+
+  if (!request || request.status !== "pending") {
+    setToast("This request cannot be rejected.");
+    return;
+  }
+
+  const reason = window.prompt("Why are you rejecting this institution request?");
+
+  if (reason === null) return;
+
+  if (!reason.trim()) {
+    setToast("Please provide a rejection reason.");
+    return;
+  }
+
+  setInstitutionActionLoading(requestId);
+
+  try {
+    const { data, error } = await supabase
+      .from("institution_requests")
+      .update({
+        status: "rejected",
+        reviewed_by: session.user.id,
+        reviewed_at: new Date().toISOString(),
+        rejection_reason: reason.trim(),
+      })
+      .eq("id", requestId)
+      .eq("status", "pending")
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    setAdminInstitutionRequests((current) =>
+      current.map((item) =>
+        item.id === requestId ? data : item
+      )
+    );
+
+    setToast("Institution request rejected.");
+  } catch (error) {
+    console.error("Institution rejection failed:", error);
+    setToast(`Couldn't reject request: ${error.message}`);
+  } finally {
+    setInstitutionActionLoading("");
+  }
+}
 
   // Save or update the user's profile.
   async function saveProfile(event) {
@@ -2233,6 +2436,96 @@ const pageTitle =
                 </div>
               </section>
 
+{/* INSTITUTION REQUEST MANAGEMENT */}
+<section className="card" style={{ padding: 24 }}>
+  <div className="section-bar">
+    <div>
+      <h2>Institution Requests</h2>
+      <p>
+        Review requests from students to add missing institutions
+        to the directory.
+      </p>
+    </div>
+
+    <span className="status-pill status-pending">
+      {adminInstitutionRequests.filter(
+        (item) => item.status === "pending"
+      ).length} Pending
+    </span>
+  </div>
+
+  {adminInstitutionLoading ? (
+    <p>Loading institution requests...</p>
+  ) : adminInstitutionError ? (
+    <p>Couldn't load requests: {adminInstitutionError}</p>
+  ) : adminInstitutionRequests.length === 0 ? (
+    <p>No institution requests have been submitted yet.</p>
+  ) : (
+    <div style={{ display: "grid", gap: 14, marginTop: 18 }}>
+      {adminInstitutionRequests.map((item) => (
+        <div
+          key={item.id}
+          style={{
+            padding: 18,
+            border: "1px solid var(--border)",
+            borderRadius: 14,
+            display: "grid",
+            gap: 12,
+          }}
+        >
+          <div className="section-bar">
+            <div>
+              <h3>{item.institution_name}</h3>
+              <p>
+                Submitted:{" "}
+                {item.created_at
+                  ? new Date(item.created_at).toLocaleString()
+                  : "Unknown"}
+              </p>
+              <p>Request ID: {item.id}</p>
+            </div>
+
+            <span className="status-pill status-pending">
+              {item.status}
+            </span>
+          </div>
+
+          {item.rejection_reason && (
+            <p>
+              <strong>Rejection reason:</strong>{" "}
+              {item.rejection_reason}
+            </p>
+          )}
+
+          {item.status === "pending" && (
+            <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={institutionActionLoading === item.id}
+                onClick={() => approveInstitutionRequest(item.id)}
+              >
+                {institutionActionLoading === item.id
+                  ? "Processing..."
+                  : "Approve"}
+              </button>
+
+              <button
+                type="button"
+                className="btn btn-secondary"
+                disabled={institutionActionLoading === item.id}
+                onClick={() => rejectInstitutionRequest(item.id)}
+              >
+                Reject
+              </button>
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  )}
+</section>
+
               {adminVerificationLoading ? (
                 <div className="card" style={{ padding: 24 }}>
                   Loading verification applications...
@@ -2382,7 +2675,7 @@ const pageTitle =
         saving={saving}
         skillOptions={SKILL_OPTIONS}
         interestOptions={INTEREST_OPTIONS}
-        institutions={indianInstitutions}
+        institutions={institutions}
         onToggleArrayValue={toggleArrayValue}
         onSave={saveProfile}
         onClose={() => {
