@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ProjectsHub from "./components/ProjectsHub";
+import ShowcaseHub from "./components/ShowcaseHub";
+import EventsHub from "./components/EventsHub";
 import indianInstitutions from "./data/indianInstitutions.json";
 import { supabase } from "./supabase";
 import Auth from "./Auth";
@@ -7,6 +9,7 @@ import { Avatar, BrandLogo } from "./components/BrandLogo";
 import {
   ArrowRightIcon,
   CloseIcon,
+  CalendarIcon,
   CompassIcon,
   EditIcon,
   FolderIcon,
@@ -47,6 +50,20 @@ const NAV_ITEMS = [
     label: "Projects",
     shortLabel: "Projects",
     icon: FolderIcon,
+    restricted: true,
+  },
+  {
+    id: "showcase",
+    label: "Showcase",
+    shortLabel: "Showcase",
+    icon: SparklesIcon,
+    restricted: true,
+  },
+  {
+    id: "events",
+    label: "Hackathons & Events",
+    shortLabel: "Events",
+    icon: CalendarIcon,
     restricted: true,
   },
   {
@@ -1461,6 +1478,8 @@ async function rejectInstitutionRequest(requestId) {
       const restrictedSections = [
         "discover",
         "projects",
+        "showcase",
+        "events",
         "connections",
         "messages",
       ];
@@ -2193,6 +2212,19 @@ const pageTitle =
             <ProjectsHub
               userId={session.user.id}
               onDiscover={() => navigateTo("discover")}
+            />
+          )}
+
+          {/* ==================== PROJECT SHOWCASE ==================== */}
+          {activeSection === "showcase" && (
+            <ShowcaseHub userId={session.user.id} />
+          )}
+
+          {/* ==================== HACKATHONS & EVENTS ==================== */}
+          {activeSection === "events" && (
+            <EventsHub
+              userId={session.user.id}
+              canPublish={isAdmin || verification?.status === "approved"}
             />
           )}
 
