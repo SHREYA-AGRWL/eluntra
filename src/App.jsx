@@ -161,6 +161,10 @@ const EMPTY_PROFILE = {
 export default function App() {
   const [session, setSession] = useState(null);
   const [sessionLoading, setSessionLoading] = useState(true);
+  const [passwordRecovery, setPasswordRecovery] = useState(
+    () =>
+      new URLSearchParams(window.location.search).get("password-recovery") === "1"
+  );
   const [verification, setVerification] = useState(null);
   const [verificationLoading, setVerificationLoading] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -233,8 +237,14 @@ export default function App() {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, newSession) => {
+    } = supabase.auth.onAuthStateChange((event, newSession) => {
       if (!mounted) return;
+
+      // Supabase emits PASSWORD_RECOVERY after a valid recovery link is opened.
+      if (event === "PASSWORD_RECOVERY") {
+        setPasswordRecovery(true);
+      }
+
       setSession(newSession);
       setSessionLoading(false);
     });
@@ -1570,6 +1580,24 @@ const pageTitle =
           </p>
         </div>
       </div>
+    );
+  }
+
+  // A recovery link creates a temporary authenticated session. Show the
+  // password form before the normal workspace so the user can set a new password.
+  if (passwordRecovery) {
+    return (
+      <Auth
+        passwordRecovery
+        onPasswordRecoveryComplete={() => {
+          setPasswordRecovery(false);
+
+          // Remove the recovery marker so a later refresh does not reopen this screen.
+          const url = new URL(window.location.href);
+          url.searchParams.delete("password-recovery");
+          window.history.replaceState({}, document.title, url.toString());
+        }}
+      />
     );
   }
 

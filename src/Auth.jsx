@@ -185,7 +185,7 @@ const WHY_JOIN = [
   },
 ];
 
-export default function Auth() {
+export default function Auth({ passwordRecovery = false, onPasswordRecoveryComplete }) {
   const [isLogin, setIsLogin] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -193,6 +193,19 @@ export default function Auth() {
   const [message, setMessage] = useState("");
   const [isError, setIsError] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [isForgotPassword, setIsForgotPassword] = useState(false);
+  const [isPasswordRecovery, setIsPasswordRecovery] = useState(
+    () =>
+      passwordRecovery ||
+      new URLSearchParams(window.location.search).get("password-recovery") === "1"
+  );
+  const [passwordUpdated, setPasswordUpdated] = useState(false);
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+
+  useEffect(() => {
+    if (passwordRecovery) setIsPasswordRecovery(true);
+  }, [passwordRecovery]); 
 
   const [heroSearch, setHeroSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
@@ -277,6 +290,9 @@ export default function Auth() {
 
   function focusAuth(mode, hint = "") {
     setIsLogin(mode === "login");
+    setIsForgotPassword(false);
+    setIsPasswordRecovery(false);
+    setPasswordUpdated(false);
     setMessage("");
     setIsError(false);
     setMobileNavOpen(false);
@@ -357,6 +373,80 @@ export default function Auth() {
       }
     } catch (error) {
       setMessage(error.message || "Something went wrong. Please try again.");
+      setIsError(true);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleForgotPassword(event) {
+    event.preventDefault();
+    setMessage("");
+    setIsError(false);
+
+    if (!email.trim()) {
+      setMessage("Please enter your registered email address.");
+      setIsError(true);
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(
+        email.trim(),
+        {
+          redirectTo: `${window.location.origin}/?password-recovery=1`,
+        }
+      );
+
+      if (error) throw error;
+
+      setMessage(
+        "If an account exists with this email, a password recovery link will be sent shortly."
+      );
+      setIsError(false);
+    } catch (error) {
+      setMessage(error.message || "Unable to send recovery email.");
+      setIsError(true);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleUpdatePassword(event) {
+    event.preventDefault();
+    setMessage("");
+    setIsError(false);
+
+    if (newPassword.length < 6) {
+      setMessage("Your password must contain at least 6 characters.");
+      setIsError(true);
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      setMessage("The passwords do not match.");
+      setIsError(true);
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const { error } = await supabase.auth.updateUser({
+        password: newPassword,
+      });
+
+      if (error) throw error;
+
+      setMessage("Your password has been updated successfully.");
+      setIsError(false);
+      setNewPassword("");
+      setConfirmPassword("");
+      setPasswordUpdated(true);
+    } catch (error) {
+      setMessage(error.message || "Unable to update your password.");
       setIsError(true);
     } finally {
       setLoading(false);
@@ -559,106 +649,200 @@ export default function Auth() {
 
             <div className="auth-card-wrap hero-stagger-4">
               <div className="auth-card" ref={authCardRef}>
-                <div
-                  className="auth-tabs"
-                  role="tablist"
-                  aria-label="Authentication mode"
-                >
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={!isLogin}
-                    className={`auth-tab ${!isLogin ? "is-active" : ""}`}
-                    onClick={() => {
-                      setIsLogin(false);
-                      setMessage("");
-                      setIsError(false);
-                    }}
+                {!isForgotPassword && !isPasswordRecovery && (
+                  <div
+                    className="auth-tabs"
+                    role="tablist"
+                    aria-label="Authentication mode"
                   >
-                    Create account
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={isLogin}
-                    className={`auth-tab ${isLogin ? "is-active" : ""}`}
-                    onClick={() => {
-                      setIsLogin(true);
-                      setMessage("");
-                      setIsError(false);
-                    }}
-                  >
-                    Log in
-                  </button>
-                </div>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={!isLogin}
+                      className={`auth-tab ${!isLogin ? "is-active" : ""}`}
+                      onClick={() => {
+                        setIsLogin(false);
+                        setMessage("");
+                        setIsError(false);
+                      }}
+                    >
+                      Create account
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={isLogin}
+                      className={`auth-tab ${isLogin ? "is-active" : ""}`}
+                      onClick={() => {
+                        setIsLogin(true);
+                        setMessage("");
+                        setIsError(false);
+                      }}
+                    >
+                      Log in
+                    </button>
+                  </div>
+                )}
 
                 <div className="auth-card-head">
-                  <h2>{isLogin ? "Welcome back" : "Join SkillSync"}</h2>
+                  <h2>
+                    {isPasswordRecovery
+                      ? passwordUpdated
+                        ? "Password updated"
+                        : "Set a new password"
+                      : isForgotPassword
+                        ? "Reset your password"
+                        : isLogin
+                          ? "Welcome back"
+                          : "Join SkillSync"}
+                  </h2>
                   <p>
-                    {searchPromptHint
-                      ? searchPromptHint
-                      : isLogin
-                        ? "Sign in to access your network, connections, and messages."
-                        : "Create your student profile and start connecting across campuses."}
+                    {isPasswordRecovery
+                      ? passwordUpdated
+                        ? "Your new password is ready. Continue to your SkillSync workspace."
+                        : "Choose a new password for your SkillSync account."
+                      : isForgotPassword
+                        ? "Enter your registered email address and we'll send you a recovery link."
+                        : searchPromptHint
+                          ? searchPromptHint
+                          : isLogin
+                            ? "Sign in to access your network, connections, and messages."
+                            : "Create your student profile and start connecting across campuses."}
                   </p>
                 </div>
 
-                <form onSubmit={handleSubmit} className="auth-form">
-                  {!isLogin && (
-                    <label className="field">
-                      <span className="field-label">Full name</span>
-                      <input
-                        className="input"
-                        value={name}
-                        onChange={(event) => setName(event.target.value)}
-                        placeholder="e.g. Ananya Sharma"
-                        autoComplete="name"
-                        required
-                      />
-                    </label>
-                  )}
-
-                  <label className="field">
-                    <span className="field-label">Email address</span>
-                    <input
-                      ref={emailInputRef}
-                      className="input"
-                      type="email"
-                      value={email}
-                      onChange={(event) => setEmail(event.target.value)}
-                      placeholder="you@college.edu"
-                      autoComplete="email"
-                      required
-                    />
-                  </label>
-
-                  <label className="field">
-                    <span className="field-label">Password</span>
-                    <input
-                      className="input"
-                      type="password"
-                      value={password}
-                      onChange={(event) => setPassword(event.target.value)}
-                      placeholder="At least 6 characters"
-                      autoComplete={isLogin ? "current-password" : "new-password"}
-                      minLength={6}
-                      required
-                    />
-                  </label>
-
-                  <button
-                    className="btn btn-primary btn-lg btn-block"
-                    type="submit"
-                    disabled={loading}
+                {isPasswordRecovery && passwordUpdated ? (
+                  <div className="auth-form">
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-lg btn-block"
+                      onClick={() => onPasswordRecoveryComplete?.()}
+                    >
+                      Continue to SkillSync
+                      <ArrowRightIcon size={16} />
+                    </button>
+                  </div>
+                ) : (
+                  <form
+                    onSubmit={
+                      isPasswordRecovery
+                        ? handleUpdatePassword
+                        : isForgotPassword
+                          ? handleForgotPassword
+                          : handleSubmit
+                    }
+                    className="auth-form"
                   >
-                    {loading
-                      ? "Please wait..."
-                      : isLogin
-                        ? "Log in to workspace"
-                        : "Create free student account"}
-                    {!loading && <ArrowRightIcon size={16} />}
-                  </button>
-                </form>
+                    {!isForgotPassword && !isPasswordRecovery && !isLogin && (
+                      <label className="field">
+                        <span className="field-label">Full name</span>
+                        <input
+                          className="input"
+                          value={name}
+                          onChange={(event) => setName(event.target.value)}
+                          placeholder="e.g. Ananya Sharma"
+                          autoComplete="name"
+                          required
+                        />
+                      </label>
+                    )}
+
+                    {!isPasswordRecovery && (
+                      <label className="field">
+                        <span className="field-label">Email address</span>
+                        <input
+                          ref={emailInputRef}
+                          className="input"
+                          type="email"
+                          value={email}
+                          onChange={(event) => setEmail(event.target.value)}
+                          placeholder="you@college.edu"
+                          autoComplete="email"
+                          required
+                        />
+                      </label>
+                    )}
+
+                    {isPasswordRecovery && (
+                      <>
+                        <label className="field">
+                          <span className="field-label">New password</span>
+                          <input
+                            className="input"
+                            type="password"
+                            value={newPassword}
+                            onChange={(event) => setNewPassword(event.target.value)}
+                            placeholder="Enter your new password"
+                            autoComplete="new-password"
+                            minLength={6}
+                            required
+                          />
+                        </label>
+                        <label className="field">
+                          <span className="field-label">Confirm new password</span>
+                          <input
+                            className="input"
+                            type="password"
+                            value={confirmPassword}
+                            onChange={(event) => setConfirmPassword(event.target.value)}
+                            placeholder="Re-enter your new password"
+                            autoComplete="new-password"
+                            minLength={6}
+                            required
+                          />
+                        </label>
+                      </>
+                    )}
+
+                    {!isForgotPassword && !isPasswordRecovery && (
+                      <label className="field">
+                        <span className="field-label">Password</span>
+                        <input
+                          className="input"
+                          type="password"
+                          value={password}
+                          onChange={(event) => setPassword(event.target.value)}
+                          placeholder="At least 6 characters"
+                          autoComplete={isLogin ? "current-password" : "new-password"}
+                          minLength={6}
+                          required
+                        />
+                      </label>
+                    )}
+
+                    {isLogin && !isForgotPassword && !isPasswordRecovery && (
+                      <button
+                        type="button"
+                        className="link-btn"
+                        onClick={() => {
+                          setIsForgotPassword(true);
+                          setMessage("");
+                          setIsError(false);
+                        }}
+                        style={{ marginTop: "-8px", marginBottom: "12px" }}
+                      >
+                        Forgot password?
+                      </button>
+                    )}
+
+                    <button
+                      className="btn btn-primary btn-lg btn-block"
+                      type="submit"
+                      disabled={loading}
+                    >
+                      {loading
+                        ? "Please wait..."
+                        : isPasswordRecovery
+                          ? "Update password"
+                          : isForgotPassword
+                            ? "Send recovery link"
+                            : isLogin
+                              ? "Log in to workspace"
+                              : "Create free student account"}
+                      {!loading && <ArrowRightIcon size={16} />}
+                    </button>
+                  </form>
+                )}
 
                 {message && (
                   <div
@@ -669,20 +853,41 @@ export default function Auth() {
                   </div>
                 )}
 
-                <p className="auth-footer-note">
-                  {isLogin ? "New to SkillSync?" : "Already have an account?"}{" "}
-                  <button
-                    type="button"
-                    className="link-btn"
-                    onClick={() => {
-                      setIsLogin(!isLogin);
-                      setMessage("");
-                      setIsError(false);
-                    }}
-                  >
-                    {isLogin ? "Create an account" : "Log in"}
-                  </button>
-                </p>
+                {isForgotPassword && (
+                  <p className="auth-footer-note">
+                    Remembered your password?{" "}
+                    <button
+                      type="button"
+                      className="link-btn"
+                      onClick={() => {
+                        setIsForgotPassword(false);
+                        setIsPasswordRecovery(false);
+                        setIsLogin(true);
+                        setMessage("");
+                        setIsError(false);
+                      }}
+                    >
+                      Back to log in
+                    </button>
+                  </p>
+                )}
+
+                {!isForgotPassword && !isPasswordRecovery && (
+                  <p className="auth-footer-note">
+                    {isLogin ? "New to SkillSync?" : "Already have an account?"}{" "}
+                    <button
+                      type="button"
+                      className="link-btn"
+                      onClick={() => {
+                        setIsLogin(!isLogin);
+                        setMessage("");
+                        setIsError(false);
+                      }}
+                    >
+                      {isLogin ? "Create an account" : "Log in"}
+                    </button>
+                  </p>
+                )}
               </div>
             </div>
           </div>
