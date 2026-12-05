@@ -1044,12 +1044,6 @@
     "source": "NIRF 2025 Engineering participating institutes"
   },
   {
-    "name": "BHARATI VIDYAPEETH'S COLLEGE OF ENGINEERING",
-    "city": "New Delhi",
-    "state": "Delhi",
-    "source": "NIRF 2025 Engineering participating institutes"
-  },
-  {
     "name": "Bharatiya Vidya Bhavan`s Sardar Patel Institute of Technology",
     "city": "Mumbai",
     "state": "Maharashtra",
@@ -1512,12 +1506,6 @@
     "source": "NIRF 2025 Engineering participating institutes"
   },
   {
-    "name": "CMR Institute of Technology",
-    "city": "Hyderabad",
-    "state": "Telangana",
-    "source": "NIRF 2025 Engineering participating institutes"
-  },
-  {
     "name": "CMR Technical Campus",
     "city": "Hyderabad",
     "state": "Telangana",
@@ -1923,12 +1911,6 @@
     "name": "Dr. Ambedkar Institute of Technology for Divyangjan, U.P., Kanpur",
     "city": "Kanpur",
     "state": "Uttar Pradesh",
-    "source": "NIRF 2025 Engineering participating institutes"
-  },
-  {
-    "name": "Dr. B R Ambedkar National Institute of Technology, Jalandhar",
-    "city": "Jalandhar",
-    "state": "Punjab",
     "source": "NIRF 2025 Engineering participating institutes"
   },
   {
@@ -2400,87 +2382,9 @@
     "source": "NIRF 2025 Engineering participating institutes"
   },
   {
-    "name": "Indian Institute of Technology Madras",
-    "city": "Chennai",
-    "state": "Tamil Nadu",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
-    "name": "Indian Institute of Technology Delhi",
-    "city": "New Delhi",
-    "state": "Delhi",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
-    "name": "Indian Institute of Technology Bombay",
-    "city": "Mumbai",
-    "state": "Maharashtra",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
-    "name": "Indian Institute of Technology Kanpur",
-    "city": "Kanpur",
-    "state": "Uttar Pradesh",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
-    "name": "Indian Institute of Technology Kharagpur",
-    "city": "Kharagpur",
-    "state": "West Bengal",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
-    "name": "Indian Institute of Technology Roorkee",
-    "city": "Roorkee",
-    "state": "Uttarakhand",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
-    "name": "Indian Institute of Technology Hyderabad",
-    "city": "Hyderabad",
-    "state": "Telangana",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
-    "name": "Indian Institute of Technology Guwahati",
-    "city": "Guwahati",
-    "state": "Assam",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
-    "name": "National Institute of Technology Tiruchirappalli",
-    "city": "Tiruchirappalli",
-    "state": "Tamil Nadu",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
-    "name": "Indian Institute of Technology (Banaras Hindu University) Varanasi",
-    "city": "Varanasi",
-    "state": "Uttar Pradesh",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
-    "name": "Indian Institute of Technology Indore",
-    "city": "Indore",
-    "state": "Madhya Pradesh",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
-    "name": "National Institute of Technology Rourkela",
-    "city": "Rourkela",
-    "state": "Odisha",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
     "name": "S.R.M. Institute of Science and Technology",
     "city": "Chennai",
     "state": "Tamil Nadu",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
-    "name": "Indian Institute of Technology (Indian School of Mines)",
-    "city": "Dhanbad",
-    "state": "Jharkhand",
     "source": "User-provided NIRF 2025 list / curated institute additions"
   },
   {
@@ -2490,27 +2394,9 @@
     "source": "User-provided NIRF 2025 list / curated institute additions"
   },
   {
-    "name": "National Institute of Technology Karnataka, Surathkal",
-    "city": "Surathkal",
-    "state": "Karnataka",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
     "name": "Jadavpur University",
     "city": "Kolkata",
     "state": "West Bengal",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
-    "name": "Indian Institute of Technology Patna",
-    "city": "Patna",
-    "state": "Bihar",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
-    "name": "National Institute of Technology Calicut",
-    "city": "Kozhikode",
-    "state": "Kerala",
     "source": "User-provided NIRF 2025 list / curated institute additions"
   },
   {
@@ -2526,38 +2412,8 @@
     "source": "User-provided NIRF 2025 list / curated institute additions"
   },
   {
-    "name": "Indian Institute of Technology Gandhinagar",
-    "city": "Gandhinagar",
-    "state": "Gujarat",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
-    "name": "Indian Institute of Technology Mandi",
-    "city": "Mandi",
-    "state": "Himachal Pradesh",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
-    "name": "Indian Institute of Technology Jodhpur",
-    "city": "Jodhpur",
-    "state": "Rajasthan",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
-    "name": "National Institute of Technology Warangal",
-    "city": "Warangal",
-    "state": "Telangana",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
     "name": "Thapar Institute of Engineering and Technology",
     "city": "Patiala",
-    "state": "Punjab",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
-    "name": "Indian Institute of Technology Ropar",
-    "city": "Rupnagar",
     "state": "Punjab",
     "source": "User-provided NIRF 2025 list / curated institute additions"
   },
@@ -2586,12 +2442,6 @@
     "source": "User-provided NIRF 2025 list / curated institute additions"
   },
   {
-    "name": "Indian Institute of Technology Bhubaneswar",
-    "city": "Bhubaneswar",
-    "state": "Odisha",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
     "name": "Shanmugha Arts Science Technology & Research Academy",
     "city": "Thanjavur",
     "state": "Tamil Nadu",
@@ -2604,21 +2454,9 @@
     "source": "User-provided NIRF 2025 list / curated institute additions"
   },
   {
-    "name": "Malaviya National Institute of Technology",
-    "city": "Jaipur",
-    "state": "Rajasthan",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
     "name": "UPES",
     "city": "Dehradun",
     "state": "Uttarakhand",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
-    "name": "Visvesvaraya National Institute of Technology, Nagpur",
-    "city": "Nagpur",
-    "state": "Maharashtra",
     "source": "User-provided NIRF 2025 list / curated institute additions"
   },
   {
@@ -2646,45 +2484,15 @@
     "source": "User-provided NIRF 2025 list / curated institute additions"
   },
   {
-    "name": "National Institute of Technology Durgapur",
-    "city": "Durgapur",
-    "state": "West Bengal",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
-    "name": "National Institute of Technology Silchar",
-    "city": "Silchar",
-    "state": "Assam",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
     "name": "Graphic Era University",
     "city": "Dehradun",
     "state": "Uttarakhand",
     "source": "User-provided NIRF 2025 list / curated institute additions"
   },
   {
-    "name": "National Institute of Technology Patna",
-    "city": "Patna",
-    "state": "Bihar",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
     "name": "Indian Institute of Engineering Science and Technology, Shibpur",
     "city": "Howrah",
     "state": "West Bengal",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
-    "name": "Indian Institute of Technology Jammu",
-    "city": "Jammu",
-    "state": "Jammu and Kashmir",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
-    "name": "Indian Institute of Technology Tirupati",
-    "city": "Tirupati",
-    "state": "Andhra Pradesh",
     "source": "User-provided NIRF 2025 list / curated institute additions"
   },
   {
@@ -2724,24 +2532,6 @@
     "source": "User-provided NIRF 2025 list / curated institute additions"
   },
   {
-    "name": "Indian Institute of Technology Palakkad",
-    "city": "Palakkad",
-    "state": "Kerala",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
-    "name": "National Institute of Technology Delhi",
-    "city": "Delhi",
-    "state": "Delhi",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
-    "name": "Sardar Vallabhbhai National Institute of Technology",
-    "city": "Surat",
-    "state": "Gujarat",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
     "name": "PSG College of Technology",
     "city": "Coimbatore",
     "state": "Tamil Nadu",
@@ -2766,18 +2556,6 @@
     "source": "User-provided NIRF 2025 list / curated institute additions"
   },
   {
-    "name": "Indian Institute of Technology Bhilai",
-    "city": "Durg",
-    "state": "Chhattisgarh",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
-    "name": "National Institute of Technology Srinagar",
-    "city": "Srinagar",
-    "state": "Jammu and Kashmir",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
     "name": "University of Hyderabad",
     "city": "Hyderabad",
     "state": "Telangana",
@@ -2786,12 +2564,6 @@
   {
     "name": "M. S. Ramaiah Institute of Technology",
     "city": "Bengaluru",
-    "state": "Karnataka",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
-    "name": "Indian Institute of Technology Dharwad",
-    "city": "Dharwad",
     "state": "Karnataka",
     "source": "User-provided NIRF 2025 list / curated institute additions"
   },
@@ -2814,39 +2586,9 @@
     "source": "User-provided NIRF 2025 list / curated institute additions"
   },
   {
-    "name": "Maulana Azad National Institute of Technology",
-    "city": "Bhopal",
-    "state": "Madhya Pradesh",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
-    "name": "National Institute of Technology Jamshedpur",
-    "city": "Jamshedpur",
-    "state": "Jharkhand",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
-    "name": "National Institute of Technology Meghalaya",
-    "city": "Shillong",
-    "state": "Meghalaya",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
     "name": "Jain University",
     "city": "Bengaluru",
     "state": "Karnataka",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
-    "name": "National Institute of Technology Kurukshetra",
-    "city": "Kurukshetra",
-    "state": "Haryana",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
-    "name": "National Institute of Technology Raipur",
-    "city": "Raipur",
-    "state": "Chhattisgarh",
     "source": "User-provided NIRF 2025 list / curated institute additions"
   },
   {
@@ -2886,21 +2628,9 @@
     "source": "User-provided NIRF 2025 list / curated institute additions"
   },
   {
-    "name": "National Institute of Technology Hamirpur",
-    "city": "Hamirpur",
-    "state": "Himachal Pradesh",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
     "name": "Pandit Deendayal Energy University",
     "city": "Gandhinagar",
     "state": "Gujarat",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
-    "name": "National Institute of Technology Puducherry",
-    "city": "Karaikal",
-    "state": "Puducherry",
     "source": "User-provided NIRF 2025 list / curated institute additions"
   },
   {
@@ -2925,12 +2655,6 @@
     "name": "Indian Institute of Information Technology Allahabad",
     "city": "Prayagraj",
     "state": "Uttar Pradesh",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
-    "name": "Indian Institute of Technology Goa",
-    "city": "Ponda",
-    "state": "Goa",
     "source": "User-provided NIRF 2025 list / curated institute additions"
   },
   {
@@ -2997,36 +2721,6 @@
     "name": "NIFTEM - Thanjavur",
     "city": "Thanjavur",
     "state": "Tamil Nadu",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
-    "name": "National Institute of Technology Agartala",
-    "city": "Agartala",
-    "state": "Tripura",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
-    "name": "National Institute of Technology Arunachal Pradesh",
-    "city": "Itanagar",
-    "state": "Arunachal Pradesh",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
-    "name": "National Institute of Technology Goa",
-    "city": "Cuncolim",
-    "state": "Goa",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
-    "name": "National Institute of Technology Mizoram",
-    "city": "Aizawl",
-    "state": "Mizoram",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
-    "name": "National Institute of Technology Nagaland",
-    "city": "Dimapur",
-    "state": "Nagaland",
     "source": "User-provided NIRF 2025 list / curated institute additions"
   },
   {
@@ -3225,24 +2919,6 @@
     "name": "Mepco Schlenk Engineering College",
     "city": "Sivakasi",
     "state": "Tamil Nadu",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
-    "name": "National Institute of Technology Manipur",
-    "city": "Imphal",
-    "state": "Manipur",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
-    "name": "National Institute of Technology Sikkim",
-    "city": "South Sikkim",
-    "state": "Sikkim",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
-    "name": "National Institute of Technology Uttarakhand",
-    "city": "Srinagar Garhwal",
-    "state": "Uttarakhand",
     "source": "User-provided NIRF 2025 list / curated institute additions"
   },
   {
@@ -3630,12 +3306,6 @@
     "source": "User-provided NIRF 2025 list / curated institute additions"
   },
   {
-    "name": "National Institute of Technology Andhra Pradesh",
-    "city": "Tadepalligudem",
-    "state": "Andhra Pradesh",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
     "name": "PES College of Engineering",
     "city": "Mandya",
     "state": "Karnataka",
@@ -3858,42 +3528,6 @@
     "source": "User-provided NIRF 2025 list / curated institute additions"
   },
   {
-    "name": "National Institute of Technology Karnataka",
-    "city": "Surathkal",
-    "state": "Karnataka",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
-    "name": "National Institute of Technology Jaipur",
-    "city": "Jaipur",
-    "state": "Rajasthan",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
-    "name": "National Institute of Technology Bhopal",
-    "city": "Bhopal",
-    "state": "Madhya Pradesh",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
-    "name": "National Institute of Technology Jalandhar",
-    "city": "Jalandhar",
-    "state": "Punjab",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
-    "name": "National Institute of Technology Nagpur",
-    "city": "Nagpur",
-    "state": "Maharashtra",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
-    "name": "National Institute of Technology Surat",
-    "city": "Surat",
-    "state": "Gujarat",
-    "source": "User-provided NIRF 2025 list / curated institute additions"
-  },
-  {
     "name": "All India Institute of Medical Sciences, New Delhi",
     "city": "New Delhi",
     "state": "Delhi",
@@ -4026,87 +3660,405 @@
     "source": "User-provided NIRF 2025 list / curated institute additions"
   },
   {
-    "name": "VIT Chennai",
-    "city": "Chennai",
-    "state": "Tamil Nadu",
-    "source": "Official VIT campus list"
+    "name": "Indian Institute of Technology Bhilai",
+    "city": "Bhilai",
+    "state": "Chhattisgarh",
+    "source": "JoSAA 2026 institute list"
   },
   {
-    "name": "VIT Bhopal University",
+    "name": "Indian Institute of Technology (BHU) Varanasi",
+    "city": "Varanasi",
+    "state": "Uttar Pradesh",
+    "source": "JoSAA 2026 institute list"
+  },
+  {
+    "name": "Indian Institute of Technology Bhubaneswar",
+    "city": "Bhubaneswar",
+    "state": "Odisha",
+    "source": "JoSAA 2026 institute list"
+  },
+  {
+    "name": "Indian Institute of Technology Bombay",
+    "city": "Mumbai",
+    "state": "Maharashtra",
+    "source": "JoSAA 2026 institute list"
+  },
+  {
+    "name": "Indian Institute of Technology Delhi",
+    "city": "New Delhi",
+    "state": "Delhi",
+    "source": "JoSAA 2026 institute list"
+  },
+  {
+    "name": "Indian Institute of Technology Gandhinagar",
+    "city": "Gandhinagar",
+    "state": "Gujarat",
+    "source": "JoSAA 2026 institute list"
+  },
+  {
+    "name": "Indian Institute of Technology Goa",
+    "city": "Ponda",
+    "state": "Goa",
+    "source": "JoSAA 2026 institute list"
+  },
+  {
+    "name": "Indian Institute of Technology Guwahati",
+    "city": "Guwahati",
+    "state": "Assam",
+    "source": "JoSAA 2026 institute list"
+  },
+  {
+    "name": "Indian Institute of Technology Hyderabad",
+    "city": "Hyderabad",
+    "state": "Telangana",
+    "source": "JoSAA 2026 institute list"
+  },
+  {
+    "name": "Indian Institute of Technology Indore",
+    "city": "Indore",
+    "state": "Madhya Pradesh",
+    "source": "JoSAA 2026 institute list"
+  },
+  {
+    "name": "Indian Institute of Technology (ISM) Dhanbad",
+    "city": "Dhanbad",
+    "state": "Jharkhand",
+    "source": "JoSAA 2026 institute list"
+  },
+  {
+    "name": "Indian Institute of Technology Jammu",
+    "city": "Jammu",
+    "state": "Jammu and Kashmir",
+    "source": "JoSAA 2026 institute list"
+  },
+  {
+    "name": "Indian Institute of Technology Jodhpur",
+    "city": "Jodhpur",
+    "state": "Rajasthan",
+    "source": "JoSAA 2026 institute list"
+  },
+  {
+    "name": "Indian Institute of Technology Kanpur",
+    "city": "Kanpur",
+    "state": "Uttar Pradesh",
+    "source": "JoSAA 2026 institute list"
+  },
+  {
+    "name": "Indian Institute of Technology Dharwad",
+    "city": "Dharwad",
+    "state": "Karnataka",
+    "source": "JoSAA 2026 institute list"
+  },
+  {
+    "name": "Indian Institute of Technology Kharagpur",
+    "city": "Kharagpur",
+    "state": "West Bengal",
+    "source": "JoSAA 2026 institute list"
+  },
+  {
+    "name": "Indian Institute of Technology Madras",
+    "city": "Chennai",
+    "state": "Tamil Nadu",
+    "source": "JoSAA 2026 institute list"
+  },
+  {
+    "name": "Indian Institute of Technology Mandi",
+    "city": "Mandi",
+    "state": "Himachal Pradesh",
+    "source": "JoSAA 2026 institute list"
+  },
+  {
+    "name": "Indian Institute of Technology Palakkad",
+    "city": "Palakkad",
+    "state": "Kerala",
+    "source": "JoSAA 2026 institute list"
+  },
+  {
+    "name": "Indian Institute of Technology Patna",
+    "city": "Patna",
+    "state": "Bihar",
+    "source": "JoSAA 2026 institute list"
+  },
+  {
+    "name": "Indian Institute of Technology Roorkee",
+    "city": "Roorkee",
+    "state": "Uttarakhand",
+    "source": "JoSAA 2026 institute list"
+  },
+  {
+    "name": "Indian Institute of Technology Ropar",
+    "city": "Rupnagar",
+    "state": "Punjab",
+    "source": "JoSAA 2026 institute list"
+  },
+  {
+    "name": "Indian Institute of Technology Tirupati",
+    "city": "Tirupati",
+    "state": "Andhra Pradesh",
+    "source": "JoSAA 2026 institute list"
+  },
+  {
+    "name": "National Institute of Technology Agartala",
+    "city": "Agartala",
+    "state": "Tripura",
+    "source": "JoSAA 2026 institute list"
+  },
+  {
+    "name": "National Institute of Technology Andhra Pradesh",
+    "city": "Tadepalligudem",
+    "state": "Andhra Pradesh",
+    "source": "JoSAA 2026 institute list"
+  },
+  {
+    "name": "National Institute of Technology Arunachal Pradesh",
+    "city": "Jote",
+    "state": "Arunachal Pradesh",
+    "source": "JoSAA 2026 institute list"
+  },
+  {
+    "name": "Maulana Azad National Institute of Technology Bhopal",
     "city": "Bhopal",
     "state": "Madhya Pradesh",
-    "source": "Official VIT campus list"
+    "source": "JoSAA 2026 institute list"
   },
   {
-    "name": "VIT-AP University",
-    "city": "Amaravati",
-    "state": "Andhra Pradesh",
-    "source": "Official VIT campus list"
+    "name": "National Institute of Technology Calicut",
+    "city": "Kozhikode",
+    "state": "Kerala",
+    "source": "JoSAA 2026 institute list"
   },
   {
-    "name": "SRM Institute of Science and Technology - Kattankulathur Campus",
-    "city": "Kattankulathur",
-    "state": "Tamil Nadu",
-    "source": "SRMIST official campus information"
+    "name": "National Institute of Technology Delhi",
+    "city": "New Delhi",
+    "state": "Delhi",
+    "source": "JoSAA 2026 institute list"
   },
   {
-    "name": "SRM Institute of Science and Technology - Ramapuram Campus",
-    "city": "Chennai",
-    "state": "Tamil Nadu",
-    "source": "SRMIST official campus information"
+    "name": "National Institute of Technology Durgapur",
+    "city": "Durgapur",
+    "state": "West Bengal",
+    "source": "JoSAA 2026 institute list"
   },
   {
-    "name": "SRM Institute of Science and Technology - Vadapalani Campus",
-    "city": "Chennai",
-    "state": "Tamil Nadu",
-    "source": "SRMIST official campus information"
+    "name": "National Institute of Technology Goa",
+    "city": "Cuncolim",
+    "state": "Goa",
+    "source": "JoSAA 2026 institute list"
   },
   {
-    "name": "SRM Institute of Science and Technology - Delhi-NCR Campus",
-    "city": "Ghaziabad",
-    "state": "Uttar Pradesh",
-    "source": "SRMIST official campus information"
+    "name": "National Institute of Technology Hamirpur",
+    "city": "Hamirpur",
+    "state": "Himachal Pradesh",
+    "source": "JoSAA 2026 institute list"
   },
   {
-    "name": "SRM Institute of Science and Technology - Tiruchirappalli Campus",
+    "name": "Dr. B. R. Ambedkar National Institute of Technology Jalandhar",
+    "city": "Jalandhar",
+    "state": "Punjab",
+    "source": "JoSAA 2026 institute list"
+  },
+  {
+    "name": "National Institute of Technology Jamshedpur",
+    "city": "Jamshedpur",
+    "state": "Jharkhand",
+    "source": "JoSAA 2026 institute list"
+  },
+  {
+    "name": "Malaviya National Institute of Technology Jaipur",
+    "city": "Jaipur",
+    "state": "Rajasthan",
+    "source": "JoSAA 2026 institute list"
+  },
+  {
+    "name": "National Institute of Technology Kurukshetra",
+    "city": "Kurukshetra",
+    "state": "Haryana",
+    "source": "JoSAA 2026 institute list"
+  },
+  {
+    "name": "National Institute of Technology Manipur",
+    "city": "Imphal",
+    "state": "Manipur",
+    "source": "JoSAA 2026 institute list"
+  },
+  {
+    "name": "National Institute of Technology Meghalaya",
+    "city": "Shillong",
+    "state": "Meghalaya",
+    "source": "JoSAA 2026 institute list"
+  },
+  {
+    "name": "National Institute of Technology Mizoram",
+    "city": "Aizawl",
+    "state": "Mizoram",
+    "source": "JoSAA 2026 institute list"
+  },
+  {
+    "name": "National Institute of Technology Nagaland",
+    "city": "Dimapur",
+    "state": "Nagaland",
+    "source": "JoSAA 2026 institute list"
+  },
+  {
+    "name": "Visvesvaraya National Institute of Technology Nagpur",
+    "city": "Nagpur",
+    "state": "Maharashtra",
+    "source": "JoSAA 2026 institute list"
+  },
+  {
+    "name": "National Institute of Technology Patna",
+    "city": "Patna",
+    "state": "Bihar",
+    "source": "JoSAA 2026 institute list"
+  },
+  {
+    "name": "National Institute of Technology Puducherry",
+    "city": "Karaikal",
+    "state": "Puducherry",
+    "source": "JoSAA 2026 institute list"
+  },
+  {
+    "name": "National Institute of Technology Rourkela",
+    "city": "Rourkela",
+    "state": "Odisha",
+    "source": "JoSAA 2026 institute list"
+  },
+  {
+    "name": "National Institute of Technology Sikkim",
+    "city": "Ravangla",
+    "state": "Sikkim",
+    "source": "JoSAA 2026 institute list"
+  },
+  {
+    "name": "National Institute of Technology Silchar",
+    "city": "Silchar",
+    "state": "Assam",
+    "source": "JoSAA 2026 institute list"
+  },
+  {
+    "name": "National Institute of Technology Srinagar",
+    "city": "Srinagar",
+    "state": "Jammu and Kashmir",
+    "source": "JoSAA 2026 institute list"
+  },
+  {
+    "name": "National Institute of Technology Karnataka, Surathkal",
+    "city": "Surathkal",
+    "state": "Karnataka",
+    "source": "JoSAA 2026 institute list"
+  },
+  {
+    "name": "National Institute of Technology Tiruchirappalli",
     "city": "Tiruchirappalli",
     "state": "Tamil Nadu",
-    "source": "SRMIST official campus information"
+    "source": "JoSAA 2026 institute list"
   },
   {
-    "name": "SRM Institute of Science and Technology - Baburayanpettai Campus",
-    "city": "Baburayanpettai",
+    "name": "Sardar Vallabhbhai National Institute of Technology Surat",
+    "city": "Surat",
+    "state": "Gujarat",
+    "source": "JoSAA 2026 institute list"
+  },
+  {
+    "name": "National Institute of Technology Uttarakhand",
+    "city": "Srinagar Garhwal",
+    "state": "Uttarakhand",
+    "source": "JoSAA 2026 institute list"
+  },
+  {
+    "name": "National Institute of Technology Warangal",
+    "city": "Warangal",
+    "state": "Telangana",
+    "source": "JoSAA 2026 institute list"
+  },
+  {
+    "name": "Vellore Institute of Technology - Chennai Campus",
+    "city": "Chennai",
     "state": "Tamil Nadu",
-    "source": "SRMIST official campus information"
+    "source": "VIT official campus information"
   },
   {
-    "name": "All India Institute of Medical Sciences, Darbhanga",
-    "city": "Darbhanga",
-    "state": "Bihar",
-    "source": "PMSSY / Ministry of Health AIIMS list"
+    "name": "Vellore Institute of Technology - Bhopal Campus",
+    "city": "Bhopal",
+    "state": "Madhya Pradesh",
+    "source": "VIT official campus information"
+  },
+  {
+    "name": "Vellore Institute of Technology - Andhra Pradesh Campus",
+    "city": "Amaravati",
+    "state": "Andhra Pradesh",
+    "source": "VIT official campus information"
   },
   {
     "name": "All India Institute of Medical Sciences, Bilaspur",
     "city": "Bilaspur",
     "state": "Himachal Pradesh",
-    "source": "PMSSY / Ministry of Health AIIMS list"
-  },
-  {
-    "name": "All India Institute of Medical Sciences, Majra (Rewari)",
-    "city": "Majra, Rewari",
-    "state": "Haryana",
-    "source": "PMSSY / Ministry of Health AIIMS list"
+    "source": "PMSSY / Ministry of Health status: MBBS/OPD/IPD operational"
   },
   {
     "name": "All India Institute of Medical Sciences, Madurai",
     "city": "Madurai",
     "state": "Tamil Nadu",
-    "source": "PMSSY / Ministry of Health AIIMS list"
+    "source": "PMSSY / Ministry of Health status: MBBS classes running; development status to verify"
   },
   {
     "name": "All India Institute of Medical Sciences, Awantipora",
     "city": "Awantipora",
     "state": "Jammu and Kashmir",
-    "source": "PMSSY / Ministry of Health AIIMS list"
+    "source": "PMSSY / Ministry of Health status: Under construction"
+  },
+  {
+    "name": "All India Institute of Medical Sciences, Majra (Rewari)",
+    "city": "Majra, Rewari",
+    "state": "Haryana",
+    "source": "PMSSY / Ministry of Health status: Under construction"
+  },
+  {
+    "name": "All India Institute of Medical Sciences, Darbhanga",
+    "city": "Darbhanga",
+    "state": "Bihar",
+    "source": "PMSSY / Ministry of Health status: Under construction / pre-investment work"
+  },
+  {
+    "name": "SRM Institute of Science and Technology - Kattankulathur Campus",
+    "city": "Kattankulathur",
+    "state": "Tamil Nadu",
+    "source": "SRMIST UGC Annual Report 2024-25 campus list"
+  },
+  {
+    "name": "SRM Institute of Science and Technology - Ramapuram Campus",
+    "city": "Chennai",
+    "state": "Tamil Nadu",
+    "source": "SRMIST UGC Annual Report 2024-25 campus list"
+  },
+  {
+    "name": "SRM Institute of Science and Technology - Vadapalani Campus",
+    "city": "Chennai",
+    "state": "Tamil Nadu",
+    "source": "SRMIST UGC Annual Report 2024-25 campus list"
+  },
+  {
+    "name": "SRM Institute of Science and Technology - Modinagar (Delhi-NCR) Campus",
+    "city": "Modinagar, Ghaziabad",
+    "state": "Uttar Pradesh",
+    "source": "SRMIST UGC Annual Report 2024-25 campus list"
+  },
+  {
+    "name": "SRM Institute of Science and Technology - Tiruchirappalli Campus",
+    "city": "Tiruchirappalli",
+    "state": "Tamil Nadu",
+    "source": "SRMIST UGC Annual Report 2024-25 campus list"
+  },
+  {
+    "name": "SRM Institute of Science and Technology - Baburayanpettai Campus",
+    "city": "Baburayanpettai",
+    "state": "Tamil Nadu",
+    "source": "SRMIST UGC Annual Report 2024-25 campus list"
+  },
+  {
+    "name": "Motilal Nehru National Institute of Technology Allahabad",
+    "city": "Prayagraj",
+    "state": "Uttar Pradesh",
+    "source": "JoSAA 2026 institute list"
   }
 ]
