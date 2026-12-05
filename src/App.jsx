@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ProjectsHub from "./components/ProjectsHub";
 import indianInstitutions from "./data/indianInstitutions.json";
 import { supabase } from "./supabase";
@@ -190,6 +190,9 @@ export default function App() {
   const [showProfileForm, setShowProfileForm] = useState(false);
   const [profileStep, setProfileStep] = useState(1);
   const [toast, setToast] = useState("");
+
+  // Guards against double-clicks while an institution request is in flight.
+  const institutionRequestInFlight = useRef(false);
 
   const [connectionRequests, setConnectionRequests] = useState([]);
   const [connectionsLoading, setConnectionsLoading] = useState(false);
@@ -523,9 +526,104 @@ export default function App() {
 
     const timer = setTimeout(() => setToast(""), 5000);
     return () => clearTimeout(timer);
-  }, [toast]);
+    }, [toast]);
 
-  // Save or update the user's profile.
+  // Submit a request to add a missing institution.
+  async function requestInstitution(institutionName) {
+    const name = (institutionName || "").trim().replace(/\s+/g, " ");
+
+    if (!session?.user?.id) {
+      setToast("Please sign in first.");
+      return;
+    }
+
+    if (!name) {
+      setToast("Please enter an institution name.");
+      return;
+    }
+
+    if (name.length < 3 || name.length > 200) {
+      setToast("Institution name must be between 3 and 200 characters.");
+      return;
+    }
+
+    // Already in the directory? Then there is nothing to request.
+    const alreadyListed = indianInstitutions.some(
+      (inst) => (inst.name || "").trim().toLowerCase() === name.toLowerCase()
+    );
+
+    if (alreadyListed) {
+      setToast(
+        "This institution is already in the directory. Please select it from the list."
+      );
+      return;
+    }
+
+    // Ignore extra clicks while a request is already being submitted.
+    if (institutionRequestInFlight.current) return;
+    institutionRequestInFlight.current = true;
+
+    try {
+      // Escape LIKE wildcards so the name is matched literally.
+      const escapedName = name.replace(/[\\%_]/g, "\\$&");
+
+      const { data: existingRows, error: lookupError } = await supabase
+        .from("institution_requests")
+        .select("id, status")
+        .eq("user_id", session.user.id)
+        .ilike("institution_name", escapedName)
+        .limit(1);
+
+      if (lookupError) throw lookupError;
+
+      if (existingRows?.length > 0) {
+        setToast(
+          existingRows[0].status === "approved"
+            ? "This institution has already been approved."
+            : "You have already requested this institution."
+        );
+        return;
+      }
+
+      const { error } = await supabase
+        .from("institution_requests")
+        .insert({
+          user_id: session.user.id,
+          institution_name: name,
+          status: "pending",
+        });
+
+      if (error) {
+        // 23505 = unique violation (a matching request already exists).
+        if (error.code === "23505") {
+          setToast("You have already requested this institution.");
+          return;
+        }
+        throw error;
+      }
+
+      setToast(
+        "Institution request submitted! We'll review it and add it to the directory."
+      );
+    } catch (error) {
+      console.error("Institution request failed:", error);
+
+      // 42501 = row-level security / permission denied.
+      if (error?.code === "42501") {
+        setToast(
+          "You don't have permission to submit this request. Please sign in again and retry."
+        );
+      } else {
+        setToast(
+          `Couldn't submit request: ${error?.message || "Unknown error"}`
+        );
+      }
+    } finally {
+      institutionRequestInFlight.current = false;
+    }
+  }
+
+  // Approve or reject a student verification application (admins only).
   async function reviewVerification(userId, decision) {
     if (!isAdmin || !session?.user?.id) {
       setToast("Admin access required.");
@@ -578,6 +676,8 @@ export default function App() {
       setVerificationActionLoading("");
     }
   }
+
+  // Save or update the user's profile.
   async function saveProfile(event) {
     event?.preventDefault();
     if (profileStep !== 3) return;
@@ -1858,14 +1958,13 @@ const pageTitle =
           )}
 
           {/* ==================== PROJECTS ==================== */}
+          {activeSection === "projects" && (
+            <ProjectsHub
+              userId={session.user.id}
+              onDiscover={() => navigateTo("discover")}
+            />
+          )}
 
-{/* ==================== PROJECTS ==================== */}
-{activeSection === "projects" && (
-  <ProjectsHub
-    userId={session.user.id}
-    onDiscover={() => navigateTo("discover")}
-  />
-)}
           {/* ==================== CONNECTIONS ==================== */}
           {activeSection === "connections" && (
             <div className="animate-in" style={{ display: "grid", gap: 22 }}>
@@ -2212,26 +2311,26 @@ const pageTitle =
                         </p>
                       )}
                       {item.status === "pending" && (
-  <div style={{ display: "flex", gap: 10 }}>
-    <button
-      type="button"
-      className="btn btn-primary"
-      disabled={verificationActionLoading === item.user_id}
-      onClick={() => reviewVerification(item.user_id, "approved")}
-    >
-      Approve
-    </button>
+                        <div style={{ display: "flex", gap: 10 }}>
+                          <button
+                            type="button"
+                            className="btn btn-primary"
+                            disabled={verificationActionLoading === item.user_id}
+                            onClick={() => reviewVerification(item.user_id, "approved")}
+                          >
+                            Approve
+                          </button>
 
-    <button
-      type="button"
-      className="btn btn-secondary"
-      disabled={verificationActionLoading === item.user_id}
-      onClick={() => reviewVerification(item.user_id, "rejected")}
-    >
-      Reject
-    </button>
-  </div>
-)}
+                          <button
+                            type="button"
+                            className="btn btn-secondary"
+                            disabled={verificationActionLoading === item.user_id}
+                            onClick={() => reviewVerification(item.user_id, "rejected")}
+                          >
+                            Reject
+                          </button>
+                        </div>
+                      )}
                     </section>
 
                   ))}
@@ -2291,6 +2390,7 @@ const pageTitle =
           setProfileStep(1);
         }}
         onToast={setToast}
+        onRequestInstitution={requestInstitution}
       />
 
       {/* STUDENT PROFILE DETAIL MODAL */}
