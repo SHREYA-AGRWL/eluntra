@@ -318,10 +318,7 @@ export default function ProfileWizardModal({
                     className="input"
                     value={profile.branch || ""}
                     onChange={(event) =>
-                      setProfile({
-                        ...profile,
-                        branch: event.target.value,
-                      })
+                      setProfile((current) => ({ ...current, branch: event.target.value }))
                     }
                     placeholder="e.g. Computer Science"
                   />
@@ -335,10 +332,7 @@ export default function ProfileWizardModal({
                     className="select"
                     value={profile.year || ""}
                     onChange={(event) =>
-                      setProfile({
-                        ...profile,
-                        year: event.target.value,
-                      })
+                      setProfile((current) => ({ ...current, year: event.target.value }))
                     }
                     required
                   >
