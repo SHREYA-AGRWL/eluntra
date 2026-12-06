@@ -3,6 +3,16 @@ import { Avatar } from "./BrandLogo";
 import { CloseIcon, GraduationCapIcon, MessageIcon, ShieldCheckIcon } from "./Icons";
 import { formatAcademicStatus, getConnectionStatus } from "./StudentCard";
 
+function safeExternalUrl(value) {
+  if (!value) return "";
+  try {
+    const parsed = new URL(value);
+    return ["http:", "https:"].includes(parsed.protocol) ? parsed.href : "";
+  } catch {
+    return "";
+  }
+}
+
 export default function StudentProfileModal({
   student,
   currentUserId,
@@ -81,6 +91,41 @@ export default function StudentProfileModal({
             <span>{student.college || "College not specified"}</span>
           </div>
 
+          {student.headline && (
+            <p style={{ color: "var(--ink)", fontWeight: 650, lineHeight: 1.5 }}>
+              {student.headline}
+            </p>
+          )}
+
+          {student.bio && (
+            <div className="student-card-block">
+              <span className="student-block-label">About</span>
+              <p style={{ color: "var(--muted)", lineHeight: 1.7, whiteSpace: "pre-wrap" }}>{student.bio}</p>
+            </div>
+          )}
+
+          {(student.linkedin_url || student.github_url || student.portfolio_url) && (
+            <div className="student-card-block">
+              <span className="student-block-label">Professional links</span>
+              <div className="tag-row">
+                {[
+                  ["LinkedIn", student.linkedin_url],
+                  ["GitHub", student.github_url],
+                  ["Portfolio", student.portfolio_url],
+                ].map(([label, url]) => [label, safeExternalUrl(url)]).filter(([, url]) => url).map(([label, url]) => (
+                  <a key={label} className="tag tag-skill" href={url} target="_blank" rel="noopener noreferrer">{label} ↗</a>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {student.course && (
+            <div className="student-college-line">
+              <GraduationCapIcon size={16} />
+              <span>{student.course}</span>
+            </div>
+          )}
+
           <div
             style={{
               display: "flex",
@@ -140,6 +185,33 @@ export default function StudentProfileModal({
               )}
             </div>
           </div>
+
+          {Array.isArray(student.experience) && student.experience.length > 0 && (
+            <div className="student-card-block">
+              <span className="student-block-label">Experience</span>
+              <ul style={{ margin: 0, paddingLeft: 18, color: "var(--muted)", lineHeight: 1.7 }}>
+                {student.experience.map((item, index) => <li key={`${item}-${index}`}>{item}</li>)}
+              </ul>
+            </div>
+          )}
+
+          {Array.isArray(student.certifications) && student.certifications.length > 0 && (
+            <div className="student-card-block">
+              <span className="student-block-label">Certifications</span>
+              <ul style={{ margin: 0, paddingLeft: 18, color: "var(--muted)", lineHeight: 1.7 }}>
+                {student.certifications.map((item, index) => <li key={`${item}-${index}`}>{item}</li>)}
+              </ul>
+            </div>
+          )}
+
+          {Array.isArray(student.achievements) && student.achievements.length > 0 && (
+            <div className="student-card-block">
+              <span className="student-block-label">Achievements</span>
+              <ul style={{ margin: 0, paddingLeft: 18, color: "var(--muted)", lineHeight: 1.7 }}>
+                {student.achievements.map((item, index) => <li key={`${item}-${index}`}>{item}</li>)}
+              </ul>
+            </div>
+          )}
 
           <div className="student-card-block">
             <span className="student-block-label">Interests</span>

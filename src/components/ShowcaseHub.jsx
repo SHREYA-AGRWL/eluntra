@@ -13,6 +13,9 @@ export default function ShowcaseHub({ userId }) {
   const [reactions, setReactions] = useState({});
   const [profiles, setProfiles] = useState({});
   const [teamProjectIds, setTeamProjectIds] = useState([]);
+  const [milestones, setMilestones] = useState([]);
+  const [milestoneDraft, setMilestoneDraft] = useState({ project_id: "", title: "", description: "", target_date: "" });
+  const [milestoneBusy, setMilestoneBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selectedProject, setSelectedProject] = useState("all");
@@ -25,11 +28,13 @@ export default function ShowcaseHub({ userId }) {
 
   const load = useCallback(async () => {
     setLoading(true); setError("");
-    const [p, u] = await Promise.all([
+    const [p, u, m] = await Promise.all([
       supabase.from("projects").select("id,title,owner_id,category,status").order("created_at", { ascending: false }),
       supabase.from("project_updates").select("*").order("created_at", { ascending: false }),
+      supabase.from("project_milestones").select("*").order("created_at", { ascending: false }),
     ]);
-    if (p.error || u.error) setError((p.error || u.error).message);
+    if (p.error || u.error || m.error) setError((p.error || u.error || m.error).message);
+    setMilestones(m.data || []);
     const projectRows = p.data || [];
     const updateRows = u.data || [];
     const { data: memberships, error: membershipError } = await supabase
@@ -89,6 +94,22 @@ export default function ShowcaseHub({ userId }) {
     finally { setPosting(false); }
   }
 
+  async function addMilestone(event) {
+    event.preventDefault();
+    if (!milestoneDraft.project_id || milestoneDraft.title.trim().length < 3) return;
+    setMilestoneBusy(true);
+    const { error: e } = await supabase.from("project_milestones").insert({ ...milestoneDraft, title: milestoneDraft.title.trim(), description: milestoneDraft.description.trim(), created_by: userId });
+    if (e) setError(e.message); else { setMilestoneDraft({ project_id: "", title: "", description: "", target_date: "" }); await load(); }
+    setMilestoneBusy(false);
+  }
+
+  async function reportUpdate(updateId) {
+    const reason = window.prompt("Why are you reporting this project update?");
+    if (!reason || !reason.trim()) return;
+    const { error: e } = await supabase.from("content_reports").insert({ reporter_id: userId, target_type: "project_update", target_id: updateId, reason: reason.trim() });
+    if (e) setError(e.message); else setError("Report submitted to the ELUNTRA admin team.");
+  }
+
   async function toggleReaction(updateId) {
     setBusy(updateId);
     const existing = (reactions[updateId] || []).find((r) => r.user_id === userId);
@@ -116,6 +137,8 @@ export default function ShowcaseHub({ userId }) {
       <button className="btn btn-primary" onClick={() => setShowComposer(true)} disabled={!myProjects.length}>＋ Share progress</button>
     </section>
     {!myProjects.length && <div className="showcase-hint">To publish an update, create a project first or become an accepted member of a project team. You can still explore updates below.</div>}
+    {!!myProjects.length && <form className="showcase-milestone-form" onSubmit={addMilestone}><div><strong>Project milestones</strong><p>Track important goals and team achievements over time.</p></div><select required value={milestoneDraft.project_id} onChange={(e) => setMilestoneDraft((v) => ({ ...v, project_id: e.target.value }))}><option value="">Choose your project</option>{myProjects.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}</select><input required minLength={3} maxLength={120} placeholder="Milestone title" value={milestoneDraft.title} onChange={(e) => setMilestoneDraft((v) => ({ ...v, title: e.target.value }))}/><input placeholder="Short description (optional)" maxLength={500} value={milestoneDraft.description} onChange={(e) => setMilestoneDraft((v) => ({ ...v, description: e.target.value }))}/><input aria-label="Target date" type="date" value={milestoneDraft.target_date} onChange={(e) => setMilestoneDraft((v) => ({ ...v, target_date: e.target.value }))}/><button className="btn btn-secondary" disabled={milestoneBusy || !milestoneDraft.project_id}>{milestoneBusy ? "Saving…" : "＋ Add milestone"}</button></form>}
+    {!!milestones.length && <section className="showcase-milestones"><div><h3>Milestone timeline</h3><p>Progress markers shared by project teams.</p></div><div className="showcase-milestone-list">{milestones.filter((m) => selectedProject === "all" || m.project_id === selectedProject).map((m) => <article key={m.id}><span>{dateLabel(m.created_at)}</span><strong>{m.title}</strong><p>{projectName(m.project_id)}{m.target_date ? ` · Target ${dateLabel(m.target_date)}` : ""}</p>{m.description && <small>{m.description}</small>}</article>)}</div></section>}
     <div className="showcase-toolbar"><div><h3>Project & startup updates</h3><p>{filtered.length} updates from the community</p></div><select value={selectedProject} onChange={(e) => setSelectedProject(e.target.value)}><option value="all">All projects</option>{projects.map((p) => <option value={p.id} key={p.id}>{p.title}</option>)}</select></div>
     {error && <div className="showcase-error">{error}</div>}
     {loading ? <div className="showcase-empty">Loading project updates…</div> : !filtered.length ? <div className="showcase-empty"><span>✳</span><h3>No progress updates yet</h3><p>When teams share their work, updates will appear here.</p></div> : <div className="showcase-feed">{filtered.map((update) => {
@@ -128,7 +151,7 @@ export default function ShowcaseHub({ userId }) {
         <h3>{update.title}</h3><p className="showcase-post-copy">{update.content}</p>
         {!!(update.images || []).length && <div className={`showcase-images ${update.images.length === 1 ? "single" : ""}`}>{update.images.map((url, i) => <a href={url} target="_blank" rel="noreferrer" key={`${url}-${i}`}><img src={url} alt={`Project update ${i+1}`} loading="lazy" /></a>)}</div>}
         <div className="showcase-post-stats"><span>{updateReactions.length} reactions</span><span>{updateComments.length} comments</span></div>
-        <div className="showcase-actions"><button className={liked ? "is-liked" : ""} disabled={busy === update.id} onClick={() => toggleReaction(update.id)}>{liked ? "♥ Liked" : "♡ Like"}</button><span>↳ Comment</span></div>
+        <div className="showcase-actions"><button className={liked ? "is-liked" : ""} disabled={busy === update.id} onClick={() => toggleReaction(update.id)}>{liked ? "♥ Liked" : "♡ Like"}</button><span>↳ Comment</span><button type="button" onClick={() => reportUpdate(update.id)}>Report</button></div>
         <div className="showcase-comments">{updateComments.filter((c) => !c.parent_id).map((comment) => <div className="showcase-comment" key={comment.id}><strong>{personName(comment.user_id)}</strong><p>{comment.content}</p>{updateComments.filter((reply) => reply.parent_id === comment.id).map((reply) => <div className="showcase-reply" key={reply.id}><strong>{personName(reply.user_id)}</strong><p>{reply.content}</p></div>)}</div>)}
           <form onSubmit={(e) => addComment(update.id, e)} className="showcase-comment-form"><input value={commentDrafts[update.id] || ""} onChange={(e) => setCommentDrafts((v) => ({ ...v, [update.id]: e.target.value }))} placeholder="Add a thoughtful comment…" maxLength={2000} /><button disabled={busy === update.id || !(commentDrafts[update.id] || "").trim()}>Post</button></form>
         </div>

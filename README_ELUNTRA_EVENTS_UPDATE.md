@@ -27,3 +27,11 @@ This update is based on the ELUNTRA Showcase project folder and preserves the ex
 - This package does not include `.env` or any Supabase secrets.
 - Run the migration against the same Supabase project configured in your `.env`.
 - A production build could not be verified in this environment because dependency installation timed out. Verify locally before deploying.
+
+## Showcase milestones and admin moderation update (2026-12-08)
+
+This update adds a project milestone timeline, team milestone publishing, report submission for project updates and events, and an admin control-center section for platform counts, report review, and event/project-update moderation. Existing student verification and institution-request review remain in the Admin area.
+
+Apply `supabase/migrations/20261208_showcase_milestones_admin_moderation.sql` only after the existing Events and Project Showcase migrations have been applied to the Supabase project connected to this app. The migration expects `public.eluntra_can_manage_project(uuid)` from `20261206_project_showcase.sql` and the existing `student_verifications` table.
+
+Reports can be submitted by approved students. Admin access is checked using the existing `app_metadata.role = 'admin'` convention. Admin moderation currently removes event or project-update records; this is permanent and prompts for confirmation. Milestones and project updates form the project's progress history; achievement updates can be published using the existing Achievement update type.

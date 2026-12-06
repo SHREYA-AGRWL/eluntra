@@ -17,6 +17,22 @@ const EMPTY_FORM = {
   registration_url: "",
 };
 
+function todayLocal() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function getEventStatus(event) {
+  const today = todayLocal();
+  const lastDay = event.end_date || event.start_date;
+  if (today < event.start_date) return "Upcoming";
+  if (today > lastDay) return "Completed";
+  return "Ongoing";
+}
+
 function formatDate(value) {
   if (!value) return "Date to be announced";
   return new Date(`${value}T00:00:00`).toLocaleDateString("en-IN", {
@@ -41,7 +57,12 @@ export default function EventsHub({ userId, canPublish = false }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [activeType, setActiveType] = useState("All");
+  const [activeMode, setActiveMode] = useState("All");
+  const [dateRange, setDateRange] = useState("Upcoming");
   const [search, setSearch] = useState("");
+  const [bookmarkedIds, setBookmarkedIds] = useState([]);
+  const [interestedIds, setInterestedIds] = useState([]);
+  const [engagementBusy, setEngagementBusy] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
@@ -62,8 +83,20 @@ export default function EventsHub({ userId, canPublish = false }) {
     } else {
       setEvents(data || []);
     }
+
+    if (userId) {
+      const [bookmarksResult, interestsResult] = await Promise.all([
+        supabase.from("event_bookmarks").select("event_id").eq("user_id", userId),
+        supabase.from("event_registrations").select("event_id").eq("user_id", userId),
+      ]);
+      if (!bookmarksResult.error) setBookmarkedIds((bookmarksResult.data || []).map((row) => row.event_id));
+      if (!interestsResult.error) setInterestedIds((interestsResult.data || []).map((row) => row.event_id));
+    } else {
+      setBookmarkedIds([]);
+      setInterestedIds([]);
+    }
     setLoading(false);
-  }, []);
+  }, [userId]);
 
   useEffect(() => {
     loadEvents();
@@ -73,6 +106,9 @@ export default function EventsHub({ userId, canPublish = false }) {
     const query = search.trim().toLowerCase();
     return events.filter((event) => {
       const matchesType = activeType === "All" || event.type === activeType;
+      const matchesMode = activeMode === "All" || event.mode === activeMode;
+      const today = todayLocal();
+      const matchesDate = dateRange === "All" || (dateRange === "Upcoming" ? event.start_date >= today : event.start_date < today);
       const haystack = [
         event.title,
         event.organizer,
@@ -80,12 +116,43 @@ export default function EventsHub({ userId, canPublish = false }) {
         event.location,
         event.mode,
       ].filter(Boolean).join(" ").toLowerCase();
-      return matchesType && (!query || haystack.includes(query));
+      return matchesType && matchesMode && matchesDate && (!query || haystack.includes(query));
     });
-  }, [events, activeType, search]);
+  }, [events, activeType, activeMode, dateRange, search]);
 
   function updateField(field, value) {
     setForm((current) => ({ ...current, [field]: value }));
+  }
+
+  async function toggleBookmark(eventId) {
+    if (!userId || engagementBusy) return;
+    setEngagementBusy(`bookmark-${eventId}`);
+    const isSaved = bookmarkedIds.includes(eventId);
+    const result = isSaved
+      ? await supabase.from("event_bookmarks").delete().eq("event_id", eventId).eq("user_id", userId)
+      : await supabase.from("event_bookmarks").insert({ event_id: eventId, user_id: userId });
+    if (result.error) setNotice(result.error.message);
+    else setBookmarkedIds((current) => isSaved ? current.filter((id) => id !== eventId) : [...current, eventId]);
+    setEngagementBusy("");
+  }
+
+  async function toggleInterest(eventId) {
+    if (!userId || engagementBusy) return;
+    setEngagementBusy(`interest-${eventId}`);
+    const isInterested = interestedIds.includes(eventId);
+    const result = isInterested
+      ? await supabase.from("event_registrations").delete().eq("event_id", eventId).eq("user_id", userId)
+      : await supabase.from("event_registrations").insert({ event_id: eventId, user_id: userId, status: "interested" });
+    if (result.error) setNotice(result.error.message);
+    else setInterestedIds((current) => isInterested ? current.filter((id) => id !== eventId) : [...current, eventId]);
+    setEngagementBusy("");
+  }
+
+  async function reportEvent(eventId) {
+    const reason = window.prompt("Why are you reporting this event?");
+    if (!reason || !reason.trim()) return;
+    const { error: e } = await supabase.from("content_reports").insert({ reporter_id: userId, target_type: "campus_event", target_id: eventId, reason: reason.trim() });
+    if (e) setNotice(e.message); else setNotice("Report submitted to the ELUNTRA admin team.");
   }
 
   async function submitEvent(event) {
@@ -228,6 +295,10 @@ export default function EventsHub({ userId, canPublish = false }) {
             <button key={type} type="button" className={`events-filter ${activeType === type ? "active" : ""}`} onClick={() => setActiveType(type)}>{type}</button>
           ))}
         </div>
+        <div className="events-select-filters">
+          <label>Date <select value={dateRange} onChange={(event) => setDateRange(event.target.value)}><option>Upcoming</option><option>Past</option><option>All</option></select></label>
+          <label>Mode <select value={activeMode} onChange={(event) => setActiveMode(event.target.value)}><option>All</option><option>Online</option><option>Offline</option><option>Hybrid</option></select></label>
+        </div>
 
         {loading ? (
           <div className="events-empty">Loading opportunities…</div>
@@ -249,6 +320,7 @@ export default function EventsHub({ userId, canPublish = false }) {
               <article className="events-card" key={item.id}>
                 <div className="events-card-top">
                   <span className="events-type-tag">{item.type}</span>
+                  <span className="events-status">{getEventStatus(item)}</span>
                   <span className="events-mode">{item.mode}</span>
                 </div>
                 <h4>{item.title}</h4>
@@ -259,9 +331,23 @@ export default function EventsHub({ userId, canPublish = false }) {
                   {item.registration_deadline && <span><b>Register by</b>{formatDate(item.registration_deadline)}</span>}
                   {item.location && <span><b>Location</b>{item.location}</span>}
                 </div>
-                {item.registration_url && (
-                  <a className="events-register-link" href={item.registration_url} target="_blank" rel="noreferrer">Registration details ↗</a>
+                {item.registration_deadline && (
+                  <span className={`events-deadline ${item.registration_deadline < todayLocal() ? "is-closed" : ""}`}>
+                    {item.registration_deadline < todayLocal() ? "Registration closed" : `Registration closes ${formatDate(item.registration_deadline)}`}
+                  </span>
                 )}
+                <div className="events-card-actions">
+                  <button type="button" className="events-secondary-btn" disabled={!userId || engagementBusy === `bookmark-${item.id}`} onClick={() => toggleBookmark(item.id)}>
+                    {bookmarkedIds.includes(item.id) ? "Saved" : "Save event"}
+                  </button>
+                  <button type="button" className="events-secondary-btn" disabled={!userId || engagementBusy === `interest-${item.id}`} onClick={() => toggleInterest(item.id)}>
+                    {interestedIds.includes(item.id) ? "Interested ✓" : "I'm interested"}
+                  </button>
+                  {item.registration_url && (
+                    <a className="events-register-link" href={item.registration_url} target="_blank" rel="noopener noreferrer">Register ↗</a>
+                  )}
+                  <button type="button" className="events-secondary-btn" onClick={() => reportEvent(item.id)}>Report</button>
+                </div>
               </article>
             ))}
           </div>

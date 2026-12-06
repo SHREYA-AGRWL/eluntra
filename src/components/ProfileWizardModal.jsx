@@ -1,10 +1,6 @@
 import { useMemo, useState } from "react";
 import { CheckIcon, CloseIcon } from "./Icons";
 
-// TEMPORARY: confirms this exact file is the one running in the browser.
-// Delete this line once the institution request works.
-console.info("[Eluntra] ProfileWizardModal v2 loaded");
-
 export default function ProfileWizardModal({
   open,
   profile,
@@ -102,7 +98,7 @@ export default function ProfileWizardModal({
       return;
     }
 
-    setProfileStep((step) => Math.min(3, step + 1));
+    setProfileStep((step) => Math.min(4, step + 1));
   }
 
   return (
@@ -119,7 +115,7 @@ export default function ProfileWizardModal({
               className="landing-eyebrow"
               style={{ marginBottom: 4 }}
             >
-              Step {profileStep} of 3
+              Step {profileStep} of 4
             </span>
 
             <h2
@@ -144,6 +140,8 @@ export default function ProfileWizardModal({
                 "Highlight the technical and creative skills you bring to a team."}
               {profileStep === 3 &&
                 "Pick your collaboration interests and review your profile."}
+              {profileStep === 4 &&
+                "Add professional links, experience, certifications and achievements to build your portfolio."}
             </p>
           </div>
 
@@ -160,7 +158,7 @@ export default function ProfileWizardModal({
         </div>
 
         <div className="wizard-progress" aria-hidden="true">
-          {[1, 2, 3].map((step) => (
+          {[1, 2, 3, 4].map((step) => (
             <div
               key={step}
               className={`wizard-step-bar ${
@@ -344,12 +342,14 @@ export default function ProfileWizardModal({
                     }
                     required
                   >
-                    <option value="">Select academic status</option>
-                    <option value="1">First year</option>
-                    <option value="2">Second year</option>
-                    <option value="3">Third year</option>
-                    <option value="4">Fourth year</option>
-                    <option value="Postgraduate">Postgraduate</option>
+                    <option value="1">First Year</option>
+                    <option value="2">Second Year</option>
+                    <option value="3">Third Year</option>
+                    <option value="4">Fourth Year</option>
+                    <option value="5">Fifth Year</option>
+                    <option value="Diploma">Diploma</option>
+                    <option value="Master's">Master's</option>
+                    <option value="PhD Scholar">PhD Scholar</option>
                     <option value="Researcher">Researcher</option>
                     <option value="Professor">Professor</option>
                     <option value="Alumni">Alumni</option>
@@ -634,6 +634,43 @@ export default function ProfileWizardModal({
             </div>
           )}
 
+          {profileStep === 4 && (
+            <div style={{ display: "grid", gap: 16 }}>
+              <div className="wizard-summary">
+                <strong>Professional links</strong>
+                <label className="field">
+                  <span className="field-label">Professional headline</span>
+                  <input className="input" maxLength={120} value={profile.headline || ""} onChange={(event) => setProfile({ ...profile, headline: event.target.value })} placeholder="e.g. Bioinformatics student | Python & ML enthusiast" />
+                </label>
+                <label className="field">
+                  <span className="field-label">LinkedIn profile URL</span>
+                  <input className="input" type="url" value={profile.linkedin_url || ""} onChange={(event) => setProfile({ ...profile, linkedin_url: event.target.value })} placeholder="https://www.linkedin.com/in/your-profile" />
+                </label>
+                <label className="field">
+                  <span className="field-label">GitHub profile URL</span>
+                  <input className="input" type="url" value={profile.github_url || ""} onChange={(event) => setProfile({ ...profile, github_url: event.target.value })} placeholder="https://github.com/username" />
+                </label>
+                <label className="field">
+                  <span className="field-label">Portfolio / personal website</span>
+                  <input className="input" type="url" value={profile.portfolio_url || ""} onChange={(event) => setProfile({ ...profile, portfolio_url: event.target.value })} placeholder="https://yourportfolio.com" />
+                </label>
+              </div>
+              <label className="field">
+                <span className="field-label">Experience (one entry per line)</span>
+                <textarea className="input" rows={3} value={(profile.experience || []).join("\n")} onChange={(event) => setProfile({ ...profile, experience: event.target.value.split("\n").map((item) => item.trim()).filter(Boolean) })} placeholder="Research Intern — Lab / Organisation (2026)\nFrontend Developer — Student project team (2025)" />
+              </label>
+              <label className="field">
+                <span className="field-label">Certifications (one per line)</span>
+                <textarea className="input" rows={3} value={(profile.certifications || []).join("\n")} onChange={(event) => setProfile({ ...profile, certifications: event.target.value.split("\n").map((item) => item.trim()).filter(Boolean) })} placeholder="Python for Everybody — University of Michigan\nAWS Cloud Practitioner" />
+              </label>
+              <label className="field">
+                <span className="field-label">Achievements (one per line)</span>
+                <textarea className="input" rows={3} value={(profile.achievements || []).join("\n")} onChange={(event) => setProfile({ ...profile, achievements: event.target.value.split("\n").map((item) => item.trim()).filter(Boolean) })} placeholder="Finalist — National Hackathon 2026\nWinner — College project showcase" />
+              </label>
+              <p className="field-hint">All professional details are optional. Only add links and achievements you want other students to see.</p>
+            </div>
+          )}
+
           <div className="wizard-footer">
             <button
               type="button"
@@ -646,7 +683,7 @@ export default function ProfileWizardModal({
               Back
             </button>
 
-            {profileStep < 3 ? (
+            {profileStep < 4 ? (
               <button
                 type="button"
                 className="btn btn-primary"

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ProjectsHub from "./components/ProjectsHub";
 import ShowcaseHub from "./components/ShowcaseHub";
 import EventsHub from "./components/EventsHub";
+import AdminDashboard from "./components/AdminDashboard";
 import indianInstitutions from "./data/indianInstitutions.json";
 import { supabase } from "./supabase";
 import Auth from "./Auth";
@@ -83,25 +84,77 @@ const NAV_ITEMS = [
 ];
 
 const SKILL_OPTIONS = [
-  "React",
-  "JavaScript",
-  "Python",
-  "Java",
+  // Programming languages
+  "C",
   "C++",
-  "UI/UX Design",
-  "Figma",
-  "Machine Learning",
-  "AI",
-  "Web Development",
-  "App Development",
-  "Data Science",
-  "Cloud Computing",
-  "Cybersecurity",
-  "SQL",
+  "C#",
+  "Java",
+  "JavaScript",
+  "TypeScript",
+  "Python",
+  "R",
+  "PHP",
+  "Go",
+  "Rust",
+
+  // Frontend development
+  "HTML",
+  "CSS",
+  "React",
+  "Angular",
+  "Vue.js",
+  "Next.js",
+  "Tailwind CSS",
+
+  // Backend and databases
   "Node.js",
+  "Express.js",
+  "Django",
+  "Flask",
+  "SQL",
+  "PostgreSQL",
+  "MySQL",
+  "MongoDB",
+  "Firebase",
+  "Supabase",
+
+  // AI and data science
+  "Artificial Intelligence",
+  "Machine Learning",
+  "Deep Learning",
+  "Natural Language Processing",
+  "Computer Vision",
+  "Data Science",
+  "Data Analysis",
+  "Data Visualization",
+  "Statistics",
+
+  // Bioinformatics
+  "Bioinformatics",
+  "Computational Biology",
+  "Genomics",
+  "Proteomics",
+  "Biostatistics",
+
+  // Tools and technologies
+  "Git",
+  "GitHub",
+  "Docker",
+  "AWS",
+  "Google Cloud",
+  "Linux",
+  "Figma",
+
+  // Other skills
+  "UI/UX Design",
+  "Product Management",
+  "App Development",
+  "Cybersecurity",
+  "Cloud Computing",
   "Communication",
   "Leadership",
   "Research",
+  "Problem Solving",
 ];
 
 const INTEREST_OPTIONS = [
@@ -122,14 +175,22 @@ const INTEREST_OPTIONS = [
 ];
 
 const QUICK_DISCOVER_SKILLS = [
+ "Python",
+  "C++",
+  "Java",
+  "JavaScript",
   "React",
-  "Python",
-  "UI/UX Design",
-  "Machine Learning",
   "Node.js",
+  "Machine Learning",
+  "Artificial Intelligence",
+  "Data Science",
+  "Bioinformatics",
+  "Computer Vision",
+  "UI/UX Design",
   "Figma",
-  "Cloud Computing",
+  "SQL",
   "Cybersecurity",
+  "Cloud Computing",
 ];
 
 const PROJECT_TRACKS = [
@@ -168,8 +229,17 @@ const PROJECT_TRACKS = [
 const EMPTY_PROFILE = {
   name: "",
   college: "",
+  course: "",
   branch: "",
   year: "",
+  bio: "",
+  headline: "",
+  linkedin_url: "",
+  github_url: "",
+  portfolio_url: "",
+  experience: [],
+  certifications: [],
+  achievements: [],
   skills: [],
   interests: [],
   availability: "Flexible",
@@ -280,7 +350,6 @@ export default function App() {
       setIsAdmin(false);
       return;
     }
-
     let cancelled = false;
 
     async function loadVerification() {
@@ -318,41 +387,12 @@ export default function App() {
   session?.user?.app_metadata?.role,
  ]);
  // Load approved institutions from Supabase.
+
 useEffect(() => {
-  if (!session?.user?.id) {
-    setInstitutions(indianInstitutions);
-    return;
-  }
+  setInstitutions(indianInstitutions);
+  setInstitutionsLoading(false);
+}, []);
 
-  let cancelled = false;
-
-  async function loadInstitutions() {
-    setInstitutionsLoading(true);
-
-    const { data, error } = await supabase
-      .from("institutions")
-      .select("id, name, city, state")
-      .eq("is_active", true)
-      .order("name", { ascending: true });
-
-    if (cancelled) return;
-
-    if (error) {
-      console.error("Institution loading failed:", error.message);
-      setInstitutions(indianInstitutions);
-    } else {
-      setInstitutions(data || []);
-    }
-
-    setInstitutionsLoading(false);
-  }
-
-  loadInstitutions();
-
-  return () => {
-    cancelled = true;
-  };
-}, [session?.user?.id]);
   // Load the signed-in user's profile.
 
 
@@ -498,8 +538,17 @@ useEffect(() => {
         setProfile({
           name: data.name || "",
           college: data.college || "",
+          course: data.course || "",
           branch: data.branch || "",
           year: data.year == null ? "" : String(data.year),
+          bio: data.bio || "",
+          headline: data.headline || "",
+          linkedin_url: data.linkedin_url || "",
+          github_url: data.github_url || "",
+          portfolio_url: data.portfolio_url || "",
+          experience: Array.isArray(data.experience) ? data.experience : [],
+          certifications: Array.isArray(data.certifications) ? data.certifications : [],
+          achievements: Array.isArray(data.achievements) ? data.achievements : [],
           skills: Array.isArray(data.skills) ? data.skills : [],
           interests: Array.isArray(data.interests) ? data.interests : [],
           availability: data.availability || "Flexible",
@@ -546,7 +595,7 @@ useEffect(() => {
       const { data, error } = await supabase
         .from("profiles")
         .select(
-          "id, name, college, branch, year, skills, interests, availability"
+          "id, name, college, course, branch, year, bio, headline, linkedin_url, github_url, portfolio_url, experience, certifications, achievements, skills, interests, availability"
         )
         .order("name", { ascending: true });
 
@@ -829,17 +878,26 @@ async function approveInstitutionRequest(requestId) {
     );
 
     // Refresh the institution directory.
-    const { data, error: loadError } = await supabase
-      .from("institutions")
-      .select("id, name, city, state")
-      .eq("is_active", true)
-      .order("name", { ascending: true });
+    
+setInstitutions((current) => {
+  const exists = current.some(
+    (inst) =>
+      inst.name?.trim().toLowerCase() ===
+      request.institution_name.trim().toLowerCase()
+  );
 
-    if (loadError) {
-      console.error("Institution refresh failed:", loadError.message);
-    } else {
-      setInstitutions(data || []);
-    }
+  if (exists) return current;
+
+  return [
+    ...current,
+    {
+      name: request.institution_name,
+      city: city.trim() || "",
+      state: state.trim() || "",
+    },
+  ];
+});
+
 
     setToast("Institution approved and added to the directory!");
   } catch (error) {
@@ -880,11 +938,8 @@ async function rejectInstitutionRequest(requestId) {
     const { data, error } = await supabase
       .from("institution_requests")
       .update({
-        status: "rejected",
-        reviewed_by: session.user.id,
-        reviewed_at: new Date().toISOString(),
-        rejection_reason: reason.trim(),
-      })
+  status: "rejected",
+})
       .eq("id", requestId)
       .eq("status", "pending")
       .select()
@@ -910,7 +965,7 @@ async function rejectInstitutionRequest(requestId) {
   // Save or update the user's profile.
   async function saveProfile(event) {
     event?.preventDefault();
-    if (profileStep !== 3) return;
+    if (profileStep !== 4) return;
     if (saving) return;
     if (!session?.user?.id) {
       setToast("Please sign in first.");
@@ -927,8 +982,17 @@ async function rejectInstitutionRequest(requestId) {
       id: session.user.id,
       name: profile.name.trim(),
       college: profile.college.trim(),
+      course: profile.course.trim(),
       branch: profile.branch.trim(),
       year: profile.year || null,
+      bio: profile.bio.trim(),
+      headline: profile.headline?.trim() || null,
+      linkedin_url: profile.linkedin_url?.trim() || null,
+      github_url: profile.github_url?.trim() || null,
+      portfolio_url: profile.portfolio_url?.trim() || null,
+      experience: Array.isArray(profile.experience) ? profile.experience : [],
+      certifications: Array.isArray(profile.certifications) ? profile.certifications : [],
+      achievements: Array.isArray(profile.achievements) ? profile.achievements : [],
       skills: profile.skills,
       interests: profile.interests,
       availability: profile.availability || "Flexible",
@@ -997,8 +1061,17 @@ async function rejectInstitutionRequest(requestId) {
       setProfile({
         name: data.name || "",
         college: data.college || "",
+        course: data.course || "",
         branch: data.branch || "",
         year: data.year == null ? "" : String(data.year),
+        bio: data.bio || "",
+        headline: data.headline || "",
+        linkedin_url: data.linkedin_url || "",
+        github_url: data.github_url || "",
+        portfolio_url: data.portfolio_url || "",
+        experience: Array.isArray(data.experience) ? data.experience : [],
+        certifications: Array.isArray(data.certifications) ? data.certifications : [],
+        achievements: Array.isArray(data.achievements) ? data.achievements : [],
         skills: Array.isArray(data.skills) ? data.skills : [],
         interests: Array.isArray(data.interests) ? data.interests : [],
         availability: data.availability || "Flexible",
@@ -1013,7 +1086,7 @@ async function rejectInstitutionRequest(requestId) {
         const { data: refreshed, error: refreshError } = await supabase
           .from("profiles")
           .select(
-            "id, name, college, branch, year, skills, interests, availability"
+            "id, name, college, course, branch, year, bio, headline, linkedin_url, github_url, portfolio_url, experience, certifications, achievements, skills, interests, availability"
           )
           .order("name", { ascending: true });
 
@@ -1168,28 +1241,87 @@ async function rejectInstitutionRequest(requestId) {
     }
   }
 
-  const branches = useMemo(
-    () =>
-      [
-        ...new Set(students.map((student) => student.branch).filter(Boolean)),
-      ].sort(),
-    [students]
-  );
+  
+const branches = useMemo(() => {
+  const standardBranches = [
+    "Computer Science & Engineering",
+    "Computer Science",
+    "CSE (AI & ML)",
+    "CSE (Data Science)",
+    "CSE (Cybersecurity)",
+    "Information Technology",
+    "Electronics & Communication Engineering",
+    "Electrical & Electronics Engineering",
+    "Electrical Engineering",
+    "Mechanical Engineering",
+    "Civil Engineering",
+    "Biotechnology",
+    "Bioinformatics",
+    "Biomedical Engineering",
+    "Mathematics & Computing",
+    "Chemical Engineering",
+    "Aerospace Engineering",
+    "Other",
+  ];
 
-  const years = useMemo(
-    () =>
-      [
-        ...new Set(
-          students
-            .map((student) => student.year)
-            .filter(
-              (year) => year !== null && year !== undefined && year !== ""
-            )
-            .map(String)
-        ),
-      ].sort(),
-    [students]
+  const allBranches = [
+    ...standardBranches,
+    ...students.map((student) => student.branch).filter(Boolean),
+  ];
+
+  const uniqueBranches = new Map();
+
+  allBranches.forEach((branch) => {
+    const cleanName = branch.trim();
+    const key = cleanName.toLowerCase();
+
+    if (!uniqueBranches.has(key)) {
+      uniqueBranches.set(key, cleanName);
+    }
+  });
+
+  return [...uniqueBranches.values()].sort((a, b) =>
+    a.localeCompare(b)
   );
+}, [students]);
+
+
+  
+const years = useMemo(() => {
+  const standardYears = [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "Diploma",
+    "Master's",
+    "PhD Scholar",
+  ];
+
+  const allYears = [
+    ...standardYears,
+    ...students
+      .map((student) => student.year)
+      .filter((year) => year !== null && year !== undefined && year !== "")
+      .map(String),
+  ];
+
+  return [...new Set(allYears)].sort((a, b) => {
+    const numberA = Number(a);
+    const numberB = Number(b);
+
+    if (!Number.isNaN(numberA) && !Number.isNaN(numberB)) {
+      return numberA - numberB;
+    }
+
+    if (!Number.isNaN(numberA)) return -1;
+    if (!Number.isNaN(numberB)) return 1;
+
+    return a.localeCompare(b);
+  });
+}, [students]);
+
 
   const otherStudents = useMemo(
     () => students.filter((student) => student.id !== session?.user?.id),
@@ -1545,7 +1677,7 @@ async function rejectInstitutionRequest(requestId) {
       ...NAV_ITEMS,
       {
         id: "admin",
-        label: "Admin Verification",
+        label: "Admin Dashboard",
         shortLabel: "Admin",
         icon: ShieldCheckIcon,
       },
@@ -2097,7 +2229,9 @@ const pageTitle =
                       <option>All years</option>
                       {years.map((year) => (
                         <option key={year} value={year}>
-                          {formatAcademicStatus(year)}
+                          {["1", "2", "3", "4", "5"].includes(year)
+  ? `${year}${year === "1" ? "st" : year === "2" ? "nd" : year === "3" ? "rd" : "th"} Year`
+  : year}
                         </option>
                       ))}
                     </select>
@@ -2478,6 +2612,7 @@ const pageTitle =
               className="animate-in"
               style={{ display: "grid", gap: 20 }}
             >
+              <AdminDashboard />
               <section className="card" style={{ padding: 24 }}>
                 <div className="section-bar">
                   <div>
