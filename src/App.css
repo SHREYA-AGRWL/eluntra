@@ -3427,3 +3427,90 @@
   letter-spacing: 0.04em;
   text-transform: none;
 }
+
+
+/* ELUNTRA MOBILE LAYOUT FIX */
+@media (max-width: 720px) {
+
+  /* Header */
+  .app-topbar {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 0 10px !important;
+  }
+
+  .topbar-left {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    gap: 8px !important;
+  }
+
+  .topbar-title-group {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+
+  .topbar-title-group h1 {
+    max-width: 100% !important;
+    font-size: 1rem !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+
+  .topbar-subtitle {
+    display: none !important;
+  }
+
+  .topbar-right {
+    flex: 0 0 auto !important;
+    gap: 5px !important;
+  }
+
+  .topbar-right .status-pill {
+    display: none !important;
+  }
+
+  .topbar-right > .btn {
+    flex: 0 0 40px !important;
+    width: 40px !important;
+    min-width: 40px !important;
+    height: 38px !important;
+    padding: 0 !important;
+    justify-content: center !important;
+    font-size: 0 !important;
+  }
+
+  .topbar-right > .btn svg {
+    width: 18px !important;
+    height: 18px !important;
+  }
+
+  /* Horizontally scrollable bottom navigation */
+  .mobile-bottom-nav {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    justify-content: flex-start !important;
+    align-items: stretch !important;
+    grid-template-columns: none !important;
+    grid-auto-flow: unset !important;
+    grid-auto-columns: unset !important;
+    gap: 4px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scrollbar-width: none !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  .mobile-bottom-nav::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  .mobile-bottom-nav > .mobile-tab-btn {
+    flex: 0 0 76px !important;
+    width: 76px !important;
+    min-width: 76px !important;
+  }
+}
