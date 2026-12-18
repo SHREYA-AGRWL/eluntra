@@ -8,6 +8,17 @@ import {
 } from "./Icons";
 import { EmptyState } from "./UiStates";
 
+function relativeMessageTime(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const seconds = Math.max(0, Math.floor((Date.now() - date.getTime()) / 1000));
+  if (seconds < 60) return "now";
+  if (seconds < 3600) return `${Math.floor(seconds / 60)}m`;
+  if (seconds < 86400) return `${Math.floor(seconds / 3600)}h`;
+  if (seconds < 604800) return `${Math.floor(seconds / 86400)}d`;
+  return date.toLocaleDateString([], { month: "short", day: "numeric" });
+}
+
 export default function MessagesView({
   connectedStudents,
   activeChat,
@@ -50,16 +61,12 @@ export default function MessagesView({
     >
       <aside className="chat-sidebar">
         <div className="chat-sidebar-head">
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-            <h2>Messages</h2>
-            <span className="tag">{connectedStudents.length}</span>
-          </div>
+          <div className="chat-sidebar-toolbar"><span className="tag">{connectedStudents.length} connections</span></div>
 
           <div className="search-input-wrap">
             <SearchIcon size={16} />
             <input
-              className="input"
-              style={{ minHeight: 38, fontSize: "0.85rem" }}
+              className="input chat-search-input"
               value={chatSearch}
               onChange={(e) => setChatSearch(e.target.value)}
               placeholder="Search connections..."
@@ -70,11 +77,11 @@ export default function MessagesView({
 
         <div className="chat-list">
           {connectedStudents.length === 0 ? (
-            <div style={{ padding: 16, textAlign: "center", color: "var(--muted)", fontSize: "0.86rem" }}>
-              Accept a connection request first to start messaging.
+            <div className="chat-list-empty">
+              Connect with students to start chatting.
             </div>
           ) : filteredChats.length === 0 ? (
-            <div style={{ padding: 16, textAlign: "center", color: "var(--muted)", fontSize: "0.86rem" }}>
+            <div className="chat-list-empty">
               No connected students match &ldquo;{chatSearch}&rdquo;.
             </div>
           ) : (
@@ -87,12 +94,16 @@ export default function MessagesView({
                   className={`chat-list-item ${selected ? "is-active" : ""}`}
                   onClick={() => onSelectChat(student)}
                 >
-                  <Avatar name={student.name} seed={student.id || student.name} size={40} radius={12} />
+                  <Avatar name={student.name} seed={student.id || student.name} avatarId={student.avatar_id} size={40} radius={12} />
                   <div className="chat-list-meta">
                     <strong>{student.name || "Student"}</strong>
-                    <span>
-                      {student.branch || student.college || "Connected student"}
+                    <span className="chat-list-preview">
+                      {student.last_message_preview || student.branch || student.college || "Connected student"}
                     </span>
+                  </div>
+                  <div className="chat-list-trailing">
+                    {student.last_message_at && <time dateTime={student.last_message_at}>{relativeMessageTime(student.last_message_at)}</time>}
+                    {Number(student.unread_count) > 0 && <span className="chat-unread-badge" aria-label={`${student.unread_count} unread messages`}>{student.unread_count}</span>}
                   </div>
                 </button>
               );
@@ -103,7 +114,7 @@ export default function MessagesView({
 
       <div className="chat-main">
         {!activeChat ? (
-          <div style={{ margin: "auto", padding: 24, maxWidth: 420 }}>
+          <div className="chat-empty-pane">
             <EmptyState
               icon={<MessageIcon size={24} />}
               title={
@@ -146,6 +157,7 @@ export default function MessagesView({
                 <Avatar
                   name={activeChat.name}
                   seed={activeChat.id || activeChat.name}
+                  avatarId={activeChat.avatar_id}
                   size={40}
                   radius={12}
                 />
@@ -171,7 +183,7 @@ export default function MessagesView({
 
             <div className="chat-stream">
               {messagesLoading && (
-                <p style={{ color: "var(--muted)", fontSize: "0.875rem", textAlign: "center", margin: "auto 0" }}>
+                <p className="chat-loading-copy">
                   Loading conversation...
                 </p>
               )}
@@ -183,11 +195,11 @@ export default function MessagesView({
               )}
 
               {!messagesLoading && messages.length === 0 && (
-                <div style={{ margin: "auto", textAlign: "center", maxWidth: 340, color: "var(--muted)" }}>
-                  <p style={{ fontWeight: 600, color: "var(--ink)", marginBottom: 6 }}>
+                <div className="chat-start-empty">
+                  <p className="chat-start-title">
                     Start a conversation with {activeChat.name || "this student"}
                   </p>
-                  <p style={{ fontSize: "0.85rem" }}>
+                  <p className="chat-start-copy">
                     Say hello, share a hackathon idea, or ask about their availability.
                   </p>
                 </div>

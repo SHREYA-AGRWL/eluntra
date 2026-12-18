@@ -7,12 +7,20 @@ import {
 } from "./Icons";
 
 export function formatAcademicStatus(year) {
-  if (!year) return "";
-  const str = String(year);
-  if (str === "1") return "1st Year";
-  if (str === "2") return "2nd Year";
-  if (str === "3") return "3rd Year";
-  if (str === "4") return "4th Year";
+  if (year === null || year === undefined || year === "") return "";
+  const str = String(year).trim();
+  if (!str) return "";
+  if (/^\d+$/.test(str)) {
+    const num = Number(str);
+    if (num >= 1) {
+      const mod100 = num % 100;
+      const suffix =
+        mod100 >= 11 && mod100 <= 13
+          ? "th"
+          : ({ 1: "st", 2: "nd", 3: "rd" }[num % 10] || "th");
+      return `${num}${suffix} Year`;
+    }
+  }
   return str;
 }
 
@@ -60,7 +68,7 @@ export default function StudentCard({
   return (
     <article className="student-card">
       <div className="student-card-header">
-        <Avatar name={student.name} seed={student.id || student.name} size={48} />
+        <Avatar name={student.name} seed={student.id || student.name} avatarId={student.avatar_id} size={48} />
 
         <div className="student-card-identity">
           <div className="student-card-name-row">

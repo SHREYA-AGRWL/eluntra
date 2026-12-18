@@ -1,10 +1,10 @@
-import { AlertCircleIcon, ShieldCheckIcon, SparklesIcon } from "./Icons";
+import { AlertCircleIcon, LayersIcon, ShieldCheckIcon } from "./Icons";
 
 export function EmptyState({ icon, title, description, action = null }) {
   return (
     <div className="empty-state">
       <div className="empty-state-icon" aria-hidden="true">
-        {icon || <SparklesIcon size={24} />}
+        {icon || <LayersIcon size={24} />}
       </div>
       <h3>{title}</h3>
       <p>{description}</p>
@@ -18,23 +18,20 @@ export function StudentSkeletonGrid({ count = 6 }) {
     <div className="students-grid" aria-busy="true" aria-label="Loading students">
       {Array.from({ length: count }).map((_, index) => (
         <div key={index} className="skeleton-card">
-          <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-            <div
-              className="skeleton-line"
-              style={{ width: 48, height: 48, borderRadius: 14, flexShrink: 0 }}
-            />
-            <div style={{ flex: 1, display: "grid", gap: 8 }}>
-              <div className="skeleton-line" style={{ width: "65%" }} />
-              <div className="skeleton-line" style={{ width: "45%", height: 11 }} />
+          <div className="skeleton-head">
+            <div className="skeleton-line skeleton-avatar" />
+            <div className="skeleton-meta">
+              <div className="skeleton-line skeleton-line--title" />
+              <div className="skeleton-line skeleton-line--sub" />
             </div>
           </div>
-          <div className="skeleton-line" style={{ width: "85%", height: 30 }} />
-          <div style={{ display: "flex", gap: 6 }}>
-            <div className="skeleton-line" style={{ width: 64, height: 24, borderRadius: 999 }} />
-            <div className="skeleton-line" style={{ width: 78, height: 24, borderRadius: 999 }} />
-            <div className="skeleton-line" style={{ width: 58, height: 24, borderRadius: 999 }} />
+          <div className="skeleton-line skeleton-line--body" />
+          <div className="skeleton-tags">
+            <div className="skeleton-line skeleton-pill skeleton-pill--sm" />
+            <div className="skeleton-line skeleton-pill skeleton-pill--md" />
+            <div className="skeleton-line skeleton-pill skeleton-pill--xs" />
           </div>
-          <div className="skeleton-line" style={{ width: "100%", height: 36, marginTop: 8 }} />
+          <div className="skeleton-line skeleton-btn" />
         </div>
       ))}
     </div>

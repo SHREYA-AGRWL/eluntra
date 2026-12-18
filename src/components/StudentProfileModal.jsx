@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import Modal from "./Modal";
 import { Avatar } from "./BrandLogo";
 import { CloseIcon, GraduationCapIcon, MessageIcon, ShieldCheckIcon } from "./Icons";
 import { formatAcademicStatus, getConnectionStatus } from "./StudentCard";
@@ -24,15 +24,6 @@ export default function StudentProfileModal({
   onRespond,
   onMessage,
 }) {
-  useEffect(() => {
-    if (!student) return undefined;
-    const onKeyDown = (event) => {
-      if (event.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [student, onClose]);
-
   if (!student) return null;
 
   const { status, connection } = getConnectionStatus(
@@ -45,30 +36,20 @@ export default function StudentProfileModal({
   const interests = Array.isArray(student.interests) ? student.interests : [];
 
   return (
-    <div
-      className="modal-backdrop"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="student-modal-title"
-      onClick={onClose}
-    >
-      <div
-        className="modal-card modal-card--narrow"
-        onClick={(event) => event.stopPropagation()}
-      >
+    <Modal open={Boolean(student)} onClose={onClose} titleId="student-modal-title" className="modal-card modal-card--narrow">
         <div className="modal-head">
-          <div style={{ display: "flex", alignItems: "center", gap: 14, minWidth: 0 }}>
-            <Avatar name={student.name} seed={student.id || student.name} size={56} radius={16} />
-            <div style={{ minWidth: 0 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                <h2 id="student-modal-title" style={{ fontSize: "1.35rem" }}>
+          <div className="profile-modal-identity">
+            <Avatar name={student.name} seed={student.id || student.name} avatarId={student.avatar_id} size={56} radius={16} />
+            <div className="profile-modal-id-copy">
+              <div className="profile-modal-name-row">
+                <h2 id="student-modal-title" className="profile-modal-name">
                   {student.name || "Student"}
                 </h2>
                 <span className="verified-tick" title="Verified student">
                   <ShieldCheckIcon size={17} />
                 </span>
               </div>
-              <p style={{ color: "var(--muted)", fontSize: "0.875rem", marginTop: 3 }}>
+              <p className="profile-modal-sub">
                 {student.branch || "Branch not specified"}
                 {yearLabel ? ` · ${yearLabel}` : ""}
               </p>
@@ -85,14 +66,14 @@ export default function StudentProfileModal({
           </button>
         </div>
 
-        <div style={{ display: "grid", gap: 18, marginTop: 22 }}>
+        <div className="profile-modal-body">
           <div className="student-college-line">
             <GraduationCapIcon size={16} />
             <span>{student.college || "College not specified"}</span>
           </div>
 
           {student.headline && (
-            <p style={{ color: "var(--ink)", fontWeight: 650, lineHeight: 1.5 }}>
+            <p className="profile-modal-headline">
               {student.headline}
             </p>
           )}
@@ -100,7 +81,7 @@ export default function StudentProfileModal({
           {student.bio && (
             <div className="student-card-block">
               <span className="student-block-label">About</span>
-              <p style={{ color: "var(--muted)", lineHeight: 1.7, whiteSpace: "pre-wrap" }}>{student.bio}</p>
+              <p className="profile-modal-bio">{student.bio}</p>
             </div>
           )}
 
@@ -126,25 +107,10 @@ export default function StudentProfileModal({
             </div>
           )}
 
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 12,
-              flexWrap: "wrap",
-              padding: "12px 14px",
-              borderRadius: "var(--radius-sm)",
-              background: "var(--bg)",
-              border: "1px solid var(--line)",
-              fontSize: "0.86rem",
-            }}
-          >
-            <span style={{ color: "var(--muted)" }}>
+          <div className="profile-modal-status-row">
+            <span className="profile-modal-availability">
               Availability:{" "}
-              <strong style={{ color: "var(--ink)" }}>
-                {student.availability || "Flexible"}
-              </strong>
+              <strong>{student.availability || "Flexible"}</strong>
             </span>
 
             {status === "connected" && (
@@ -179,7 +145,7 @@ export default function StudentProfileModal({
                   </span>
                 ))
               ) : (
-                <p style={{ color: "var(--muted)", fontSize: "0.875rem" }}>
+                <p className="profile-modal-empty">
                   No skills added yet.
                 </p>
               )}
@@ -189,7 +155,7 @@ export default function StudentProfileModal({
           {Array.isArray(student.experience) && student.experience.length > 0 && (
             <div className="student-card-block">
               <span className="student-block-label">Experience</span>
-              <ul style={{ margin: 0, paddingLeft: 18, color: "var(--muted)", lineHeight: 1.7 }}>
+              <ul className="profile-modal-list">
                 {student.experience.map((item, index) => <li key={`${item}-${index}`}>{item}</li>)}
               </ul>
             </div>
@@ -198,7 +164,7 @@ export default function StudentProfileModal({
           {Array.isArray(student.certifications) && student.certifications.length > 0 && (
             <div className="student-card-block">
               <span className="student-block-label">Certifications</span>
-              <ul style={{ margin: 0, paddingLeft: 18, color: "var(--muted)", lineHeight: 1.7 }}>
+              <ul className="profile-modal-list">
                 {student.certifications.map((item, index) => <li key={`${item}-${index}`}>{item}</li>)}
               </ul>
             </div>
@@ -207,7 +173,7 @@ export default function StudentProfileModal({
           {Array.isArray(student.achievements) && student.achievements.length > 0 && (
             <div className="student-card-block">
               <span className="student-block-label">Achievements</span>
-              <ul style={{ margin: 0, paddingLeft: 18, color: "var(--muted)", lineHeight: 1.7 }}>
+              <ul className="profile-modal-list">
                 {student.achievements.map((item, index) => <li key={`${item}-${index}`}>{item}</li>)}
               </ul>
             </div>
@@ -223,7 +189,7 @@ export default function StudentProfileModal({
                   </span>
                 ))
               ) : (
-                <p style={{ color: "var(--muted)", fontSize: "0.875rem" }}>
+                <p className="profile-modal-empty">
                   No interests added yet.
                 </p>
               )}
@@ -231,7 +197,7 @@ export default function StudentProfileModal({
           </div>
         </div>
 
-        <div className="wizard-footer" style={{ justifyContent: "flex-end" }}>
+        <div className="wizard-footer wizard-footer--end">
           <button type="button" className="btn btn-secondary" onClick={onClose}>
             Close
           </button>
@@ -285,7 +251,6 @@ export default function StudentProfileModal({
             </button>
           )}
         </div>
-      </div>
-    </div>
+    </Modal>
   );
 }

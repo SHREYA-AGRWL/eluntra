@@ -1,52 +1,275 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../supabase";
+import ConfirmModal from "./ConfirmModal";
 import "./AdminDashboard.css";
 
+const STAT_LABELS = {
+  students: "Students",
+  events: "Events",
+  projects: "Projects",
+  updates: "Project updates",
+  reports: "Reports",
+};
+
+const shortId = (value) => (value ? String(value).slice(0, 8) : "unknown");
+
 export default function AdminDashboard() {
-  const [stats, setStats] = useState({ students: 0, events: 0, projects: 0, updates: 0, reports: 0 });
+  const [stats, setStats] = useState({
+    students: 0,
+    events: 0,
+    projects: 0,
+    updates: 0,
+    reports: 0,
+  });
   const [reports, setReports] = useState([]);
   const [events, setEvents] = useState([]);
   const [updates, setUpdates] = useState([]);
   const [busy, setBusy] = useState("");
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [pendingRemoval, setPendingRemoval] = useState(null);
+
   const load = useCallback(async () => {
+    setLoading(true);
     setError("");
-    const tables = ["profiles", "campus_events", "projects", "project_updates", "content_reports"];
-    const counts = await Promise.all(tables.map((table) => supabase.from(table).select("id", { count: "exact", head: true })));
+    const tables = [
+      "profiles",
+      "campus_events",
+      "projects",
+      "project_updates",
+      "content_reports",
+    ];
+    const counts = await Promise.all(
+      tables.map((table) =>
+        supabase.from(table).select("id", { count: "exact", head: true })
+      )
+    );
     const failed = counts.find((item) => item.error);
     if (failed) setError(failed.error.message);
-    setStats({ students: counts[0].count || 0, events: counts[1].count || 0, projects: counts[2].count || 0, updates: counts[3].count || 0, reports: counts[4].count || 0 });
+
+    setStats({
+      students: counts[0].count || 0,
+      events: counts[1].count || 0,
+      projects: counts[2].count || 0,
+      updates: counts[3].count || 0,
+      reports: counts[4].count || 0,
+    });
+
     const [r, e, u] = await Promise.all([
-      supabase.from("content_reports").select("*").order("created_at", { ascending: false }).limit(100),
-      supabase.from("campus_events").select("id,title,type,start_date,created_by").order("created_at", { ascending: false }).limit(30),
-      supabase.from("project_updates").select("id,title,project_id,author_id,created_at,update_type").order("created_at", { ascending: false }).limit(30),
+      supabase
+        .from("content_reports")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(100),
+      supabase
+        .from("campus_events")
+        .select("id,title,type,start_date,created_by")
+        .order("created_at", { ascending: false })
+        .limit(30),
+      supabase
+        .from("project_updates")
+        .select("id,title,project_id,author_id,created_at,update_type")
+        .order("created_at", { ascending: false })
+        .limit(30),
     ]);
-    if (r.error || e.error || u.error) setError((r.error || e.error || u.error).message);
-    setReports(r.data || []); setEvents(e.data || []); setUpdates(u.data || []);
+
+    if (r.error || e.error || u.error) {
+      setError((r.error || e.error || u.error).message);
+    }
+
+    setReports(r.data || []);
+    setEvents(e.data || []);
+    setUpdates(u.data || []);
+    setLoading(false);
   }, []);
-  useEffect(() => { load(); }, [load]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
   async function resolveReport(report) {
     setBusy(report.id);
-    const { error: e } = await supabase.from("content_reports").update({ status: "reviewed", reviewed_at: new Date().toISOString() }).eq("id", report.id);
-    if (e) setError(e.message); else await load();
+    const { error: updateError } = await supabase
+      .from("content_reports")
+      .update({
+        status: "reviewed",
+        reviewed_at: new Date().toISOString(),
+      })
+      .eq("id", report.id);
+
+    if (updateError) setError(updateError.message);
+    else await load();
     setBusy("");
   }
-  async function removeContent(kind, id) {
-    if (!window.confirm("Remove this content? This action cannot be undone.")) return;
+
+  async function confirmRemoveContent() {
+    if (!pendingRemoval) return;
+    const { kind, id } = pendingRemoval;
+    setPendingRemoval(null);
     setBusy(id);
+
     const table = kind === "event" ? "campus_events" : "project_updates";
-    const { error: e } = await supabase.from(table).delete().eq("id", id);
-    if (e) setError(e.message); else await load();
+    const { error: deleteError } = await supabase
+      .from(table)
+      .delete()
+      .eq("id", id);
+
+    if (deleteError) setError(deleteError.message);
+    else await load();
     setBusy("");
   }
-  return <main className="admin-dashboard animate-in">
-    <header><span className="admin-kicker">ELUNTRA CONTROL CENTER</span><h2>Platform overview</h2><p>Monitor activity, review reports and moderate community content.</p></header>
-    {error && <p className="admin-error">{error}</p>}
-    <section className="admin-stat-grid">{Object.entries(stats).map(([key, value]) => <article key={key}><span>{key.replace("updates", "project updates")}</span><strong>{value.toLocaleString()}</strong></article>)}</section>
-    <section className="admin-panel"><div className="admin-panel-heading"><div><h3>Content reports</h3><p>Review reports submitted by students.</p></div><button onClick={load}>Refresh</button></div>
-      {!reports.length ? <p className="admin-muted">No reports found. New reports will appear here.</p> : reports.map((report) => <article className="admin-row" key={report.id}><div><strong>{report.target_type} · {report.reason}</strong><p>Content ID: {report.target_id}</p><p>{report.details || "No additional details"}</p><small>{new Date(report.created_at).toLocaleString()} · {report.status}</small></div><button disabled={busy === report.id || report.status === "reviewed"} onClick={() => resolveReport(report)}>{report.status === "reviewed" ? "Reviewed" : "Mark reviewed"}</button></article>)}
-    </section>
-    <section className="admin-panel"><div className="admin-panel-heading"><div><h3>Event moderation</h3><p>Recently published events and hackathons.</p></div></div>{events.map((event) => <article className="admin-row" key={event.id}><div><strong>{event.title}</strong><p>{event.type} · {event.start_date}</p></div><button className="admin-danger" disabled={busy === event.id} onClick={() => removeContent("event", event.id)}>Remove</button></article>)}{!events.length && <p className="admin-muted">No events published.</p>}</section>
-    <section className="admin-panel"><div className="admin-panel-heading"><div><h3>Project update moderation</h3><p>Review recent team progress, milestones and achievements.</p></div></div>{updates.map((update) => <article className="admin-row" key={update.id}><div><strong>{update.title}</strong><p>{update.update_type} · {new Date(update.created_at).toLocaleDateString()}</p></div><button className="admin-danger" disabled={busy === update.id} onClick={() => removeContent("update", update.id)}>Remove</button></article>)}{!updates.length && <p className="admin-muted">No project updates published.</p>}</section>
-  </main>;
+
+  return (
+    <div className="admin-dashboard animate-in">
+      {error && (
+        <p className="admin-error" role="alert">
+          {error}
+        </p>
+      )}
+
+      <section className="admin-stat-grid" aria-label="Platform metrics">
+        {Object.entries(stats).map(([key, value]) => (
+          <article key={key}>
+            <span>{STAT_LABELS[key] || key}</span>
+            <strong>{loading ? "—" : value.toLocaleString()}</strong>
+          </article>
+        ))}
+      </section>
+
+      <section className="admin-panel">
+        <div className="admin-panel-heading">
+          <div>
+            <h3>Content reports</h3>
+            <p>Review items flagged by students.</p>
+          </div>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={load}
+            disabled={loading}
+          >
+            {loading ? "Refreshing..." : "Refresh"}
+          </button>
+        </div>
+
+        {!reports.length ? (
+          <p className="admin-muted">No reports in the queue.</p>
+        ) : (
+          reports.map((report) => (
+            <article className="admin-row" key={report.id}>
+              <div>
+                <strong>
+                  {String(report.target_type || "item").replaceAll("_", " ")} ·{" "}
+                  {report.reason}
+                </strong>
+                <p>{report.details || "No additional details provided."}</p>
+                <small>
+                  Ref {shortId(report.target_id)} ·{" "}
+                  {new Date(report.created_at).toLocaleString()} ·{" "}
+                  {report.status}
+                </small>
+              </div>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                disabled={busy === report.id || report.status === "reviewed"}
+                onClick={() => resolveReport(report)}
+              >
+                {report.status === "reviewed" ? "Reviewed" : "Mark reviewed"}
+              </button>
+            </article>
+          ))
+        )}
+      </section>
+
+      <section className="admin-panel">
+        <div className="admin-panel-heading">
+          <div>
+            <h3>Events</h3>
+            <p>Recently published campus events and hackathons.</p>
+          </div>
+        </div>
+        {events.length ? (
+          events.map((event) => (
+            <article className="admin-row" key={event.id}>
+              <div>
+                <strong>{event.title}</strong>
+                <p>
+                  {event.type} · {event.start_date}
+                </p>
+              </div>
+              <button
+                type="button"
+                className="admin-danger-btn"
+                disabled={busy === event.id}
+                onClick={() =>
+                  setPendingRemoval({
+                    kind: "event",
+                    id: event.id,
+                    title: event.title,
+                  })
+                }
+              >
+                Remove
+              </button>
+            </article>
+          ))
+        ) : (
+          <p className="admin-muted">No events published.</p>
+        )}
+      </section>
+
+      <section className="admin-panel">
+        <div className="admin-panel-heading">
+          <div>
+            <h3>Project updates</h3>
+            <p>Recent team progress posts and milestones.</p>
+          </div>
+        </div>
+        {updates.length ? (
+          updates.map((update) => (
+            <article className="admin-row" key={update.id}>
+              <div>
+                <strong>{update.title}</strong>
+                <p>
+                  {update.update_type} ·{" "}
+                  {new Date(update.created_at).toLocaleDateString()}
+                </p>
+              </div>
+              <button
+                type="button"
+                className="admin-danger-btn"
+                disabled={busy === update.id}
+                onClick={() =>
+                  setPendingRemoval({
+                    kind: "update",
+                    id: update.id,
+                    title: update.title,
+                  })
+                }
+              >
+                Remove
+              </button>
+            </article>
+          ))
+        ) : (
+          <p className="admin-muted">No project updates published.</p>
+        )}
+      </section>
+
+      <ConfirmModal
+        open={Boolean(pendingRemoval)}
+        title={`Remove ${pendingRemoval?.kind === "event" ? "event" : "update"}?`}
+        description={
+          pendingRemoval
+            ? `This permanently deletes "${pendingRemoval.title}". This action cannot be undone.`
+            : ""
+        }
+        confirmLabel="Remove"
+        destructive
+        onCancel={() => setPendingRemoval(null)}
+        onConfirm={confirmRemoveContent}
+      />
+    </div>
+  );
 }

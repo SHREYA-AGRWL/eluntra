@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
 import { CheckIcon, CloseIcon } from "./Icons";
+import { Avatar, AVATAR_OPTIONS } from "./BrandLogo";
+import Modal from "./Modal";
 
 export default function ProfileWizardModal({
   open,
@@ -21,6 +23,8 @@ export default function ProfileWizardModal({
   const [collegeDropdownOpen, setCollegeDropdownOpen] = useState(false);
   const [customSkill, setCustomSkill] = useState("");
   const [customInterest, setCustomInterest] = useState("");
+  const [collegeCity, setCollegeCity] = useState("");
+  const [collegeState, setCollegeState] = useState("");
 
   const selectedInstitution = institutions.some(
     (inst) => inst.name === profile.college
@@ -56,8 +60,13 @@ export default function ProfileWizardModal({
       return;
     }
 
+    if (!collegeCity.trim() || !collegeState.trim()) {
+      onToast("Please add the college city and state so the admin can identify it.");
+      return;
+    }
+
     try {
-      await onRequestInstitution(institutionName);
+      await onRequestInstitution(institutionName, collegeCity.trim(), collegeState.trim());
     } catch (error) {
       console.error("Institution request failed:", error);
       onToast("Unable to submit your institution request.");
@@ -72,13 +81,6 @@ export default function ProfileWizardModal({
         !profile.bio?.trim()
       ) {
         onToast("Please complete your name, course, and bio.");
-        return;
-      }
-
-      if (!selectedInstitution) {
-        onToast(
-          "Please select an institution from the directory. If it is missing, request its addition first."
-        );
         return;
       }
 
@@ -102,38 +104,20 @@ export default function ProfileWizardModal({
   }
 
   return (
-    <div
-      className="modal-backdrop"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="profile-wizard-title"
-    >
-      <div className="modal-card">
+    <Modal open={open} onClose={profileExists ? onClose : undefined} titleId="profile-wizard-title" className="modal-card" closeOnBackdrop={profileExists}>
         <div className="modal-head">
           <div>
-            <span
-              className="landing-eyebrow"
-              style={{ marginBottom: 4 }}
-            >
+            <span className="landing-eyebrow wizard-eyebrow">
               Step {profileStep} of 4
             </span>
 
-            <h2
-              id="profile-wizard-title"
-              style={{ fontSize: "1.55rem" }}
-            >
+            <h2 id="profile-wizard-title" className="wizard-title">
               {profileExists
                 ? "Edit your student profile"
                 : "Complete your student profile"}
             </h2>
 
-            <p
-              style={{
-                color: "var(--muted)",
-                fontSize: "0.875rem",
-                marginTop: 4,
-              }}
-            >
+            <p className="wizard-subtitle">
               {profileStep === 1 &&
                 "Tell classmates your name, college, branch, and availability."}
               {profileStep === 2 &&
@@ -178,7 +162,29 @@ export default function ProfileWizardModal({
           }}
         >
           {profileStep === 1 && (
-            <div style={{ display: "grid", gap: 15 }}>
+            <div className="wizard-step-body--md">
+              <div className="field">
+                <span className="field-label">Choose your avatar</span>
+                <p className="avatar-picker-help">Pick an avatar that represents you across Eluntra.</p>
+                <div className="avatar-picker-grid" role="group" aria-label="Choose a profile avatar">
+                  {AVATAR_OPTIONS.map((avatar) => (
+                    <button
+                      key={avatar.id}
+                      type="button"
+                      className={`avatar-choice ${profile.avatar_id === avatar.id ? "is-selected" : ""}`}
+                      onClick={() => setProfile({ ...profile, avatar_id: avatar.id })}
+                      aria-pressed={profile.avatar_id === avatar.id}
+                      aria-label={`Choose ${avatar.label} avatar`}
+                      title={avatar.label}
+                    >
+                      <Avatar name={profile.name || "Student"} seed={avatar.id} avatarId={avatar.id} size={48} radius={15} />
+                      <span>{avatar.label}</span>
+                    </button>
+                  ))}
+                </div>
+                <button type="button" className="avatar-reset" onClick={() => setProfile({ ...profile, avatar_id: "" })}>Use initials instead</button>
+              </div>
+
               <label className="field">
                 <span className="field-label">Full name</span>
                 <input
@@ -253,18 +259,10 @@ export default function ProfileWizardModal({
               {!selectedInstitution &&
                 profile.college?.trim() && (
                   <div className="institution-request-note">
-                    <p>
-                      Can't find your institution? You can request
-                      its addition below.
-                    </p>
-
-                    <button
-                      type="button"
-                      className="link"
-                      onClick={handleInstitutionRequest}
-                    >
-                      Request this institution
-                    </button>
+                    <p><strong>College not listed?</strong> Keep its name in your profile and request that it be added. You can continue setting up your profile immediately.</p>
+                    <label className="field"><span className="field-label">College city</span><input className="input" value={collegeCity} onChange={(event) => setCollegeCity(event.target.value)} placeholder="e.g. Vellore" /></label>
+                    <label className="field"><span className="field-label">State</span><input className="input" value={collegeState} onChange={(event) => setCollegeState(event.target.value)} placeholder="e.g. Tamil Nadu" /></label>
+                    <button type="button" className="link" onClick={handleInstitutionRequest}>Request college addition</button>
                   </div>
                 )}
 
@@ -302,14 +300,7 @@ export default function ProfileWizardModal({
                 />
               </label>
 
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns:
-                    "repeat(auto-fit, minmax(190px, 1fr))",
-                  gap: 12,
-                }}
-              >
+              <div className="wizard-field-pair">
                 <label className="field">
                   <span className="field-label">
                     Branch or department
@@ -318,7 +309,10 @@ export default function ProfileWizardModal({
                     className="input"
                     value={profile.branch || ""}
                     onChange={(event) =>
-                      setProfile((current) => ({ ...current, branch: event.target.value }))
+                      setProfile({
+                        ...profile,
+                        branch: event.target.value,
+                      })
                     }
                     placeholder="e.g. Computer Science"
                   />
@@ -332,18 +326,19 @@ export default function ProfileWizardModal({
                     className="select"
                     value={profile.year || ""}
                     onChange={(event) =>
-                      setProfile((current) => ({ ...current, year: event.target.value }))
+                      setProfile({
+                        ...profile,
+                        year: event.target.value,
+                      })
                     }
                     required
                   >
-                    <option value="1">First Year</option>
-                    <option value="2">Second Year</option>
-                    <option value="3">Third Year</option>
-                    <option value="4">Fourth Year</option>
-                    <option value="5">Fifth Year</option>
-                    <option value="Diploma">Diploma</option>
-                    <option value="Master's">Master's</option>
-                    <option value="PhD Scholar">PhD Scholar</option>
+                    <option value="">Select academic status</option>
+                    <option value="1">First year</option>
+                    <option value="2">Second year</option>
+                    <option value="3">Third year</option>
+                    <option value="4">Fourth year</option>
+                    <option value="Postgraduate">Postgraduate</option>
                     <option value="Researcher">Researcher</option>
                     <option value="Professor">Professor</option>
                     <option value="Alumni">Alumni</option>
@@ -375,23 +370,12 @@ export default function ProfileWizardModal({
           )}
 
           {profileStep === 2 && (
-            <div style={{ display: "grid", gap: 14 }}>
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                }}
-              >
-                <h3 style={{ fontSize: "1.05rem" }}>
+            <div className="wizard-step-body">
+              <div className="wizard-step-head">
+                <h3 className="wizard-step-title">
                   Select your skills
                 </h3>
-                <span
-                  style={{
-                    fontSize: "0.82rem",
-                    color: "var(--muted)",
-                  }}
-                >
+                <span className="wizard-step-count">
                   {profile.skills.length} selected
                 </span>
               </div>
@@ -477,23 +461,12 @@ export default function ProfileWizardModal({
           )}
 
           {profileStep === 3 && (
-            <div style={{ display: "grid", gap: 16 }}>
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                }}
-              >
-                <h3 style={{ fontSize: "1.05rem" }}>
+            <div className="wizard-step-body--lg">
+              <div className="wizard-step-head">
+                <h3 className="wizard-step-title">
                   Choose your interests
                 </h3>
-                <span
-                  style={{
-                    fontSize: "0.82rem",
-                    color: "var(--muted)",
-                  }}
-                >
+                <span className="wizard-step-count">
                   {profile.interests.length} selected
                 </span>
               </div>
@@ -578,17 +551,17 @@ export default function ProfileWizardModal({
               </p>
 
               <div className="wizard-summary">
-                <strong style={{ fontSize: "0.9rem" }}>
+                <strong className="wizard-summary-title">
                   Profile summary
                 </strong>
 
                 <div>
-                  <span style={{ color: "var(--muted)" }}>Name:</span>{" "}
+                  <span className="wizard-summary-label">Name:</span>{" "}
                   <strong>{profile.name || "Not provided"}</strong>
                 </div>
 
                 <div>
-                  <span style={{ color: "var(--muted)" }}>
+                  <span className="wizard-summary-label">
                     Institution:
                   </span>{" "}
                   <strong>
@@ -597,7 +570,7 @@ export default function ProfileWizardModal({
                 </div>
 
                 <div>
-                  <span style={{ color: "var(--muted)" }}>
+                  <span className="wizard-summary-label">
                     Course:
                   </span>{" "}
                   <strong>
@@ -606,7 +579,7 @@ export default function ProfileWizardModal({
                 </div>
 
                 <div>
-                  <span style={{ color: "var(--muted)" }}>
+                  <span className="wizard-summary-label">
                     Branch &amp; availability:
                   </span>{" "}
                   <strong>
@@ -616,7 +589,7 @@ export default function ProfileWizardModal({
                 </div>
 
                 <div>
-                  <span style={{ color: "var(--muted)" }}>
+                  <span className="wizard-summary-label">
                     Selections:
                   </span>{" "}
                   <strong>
@@ -629,7 +602,7 @@ export default function ProfileWizardModal({
           )}
 
           {profileStep === 4 && (
-            <div style={{ display: "grid", gap: 16 }}>
+            <div className="wizard-step-body--lg">
               <div className="wizard-summary">
                 <strong>Professional links</strong>
                 <label className="field">
@@ -697,7 +670,6 @@ export default function ProfileWizardModal({
             )}
           </div>
         </form>
-      </div>
-    </div>
+    </Modal>
   );
 }

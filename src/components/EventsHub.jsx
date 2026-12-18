@@ -1,5 +1,8 @@
+import { CalendarIcon } from "./Icons";
+import { EmptyState } from "./UiStates";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "../supabase";
+import ConfirmModal from "./ConfirmModal";
 import "./EventsHub.css";
 
 const EVENT_TYPES = ["All", "Hackathon", "Event", "Workshop", "Competition"];
@@ -67,6 +70,7 @@ export default function EventsHub({ userId, canPublish = false }) {
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
+  const [reportingEventId, setReportingEventId] = useState(null);
 
   const loadEvents = useCallback(async () => {
     setLoading(true);
@@ -148,11 +152,12 @@ export default function EventsHub({ userId, canPublish = false }) {
     setEngagementBusy("");
   }
 
-  async function reportEvent(eventId) {
-    const reason = window.prompt("Why are you reporting this event?");
-    if (!reason || !reason.trim()) return;
-    const { error: e } = await supabase.from("content_reports").insert({ reporter_id: userId, target_type: "campus_event", target_id: eventId, reason: reason.trim() });
-    if (e) setNotice(e.message); else setNotice("Report submitted to the ELUNTRA admin team.");
+  async function submitEventReport(reason) {
+    const eventId = reportingEventId;
+    setReportingEventId(null);
+    if (!eventId) return;
+    const { error: e } = await supabase.from("content_reports").insert({ reporter_id: userId, target_type: "campus_event", target_id: eventId, reason });
+    if (e) setNotice(e.message); else setNotice("Report submitted to the admin team.");
   }
 
   async function submitEvent(event) {
@@ -215,17 +220,9 @@ export default function EventsHub({ userId, canPublish = false }) {
 
   return (
     <div className="events-hub animate-in">
-      <section className="events-hero">
-        <div className="events-hero-copy">
-          <span className="events-eyebrow">CAMPUS & COMMUNITY</span>
-          <h2>Find your next <span>big opportunity.</span></h2>
-          <p>Discover hackathons, workshops, competitions and student events — or share one with the ELUNTRA community.</p>
-        </div>
-        {canPublish && (
-          <button className="events-primary-btn" type="button" onClick={() => { setShowForm((value) => !value); setNotice(""); }}>
-            {showForm ? "Close form" : "+ Add hackathon / event"}
-          </button>
-        )}
+      <section className="events-compact-header">
+        <div><h2>Opportunities</h2><p>Find your next hackathon, workshop, or competition.</p></div>
+        {canPublish && <button className="events-primary-btn" type="button" onClick={() => { setShowForm((value) => !value); setNotice(""); }}>{showForm ? "Close form" : "+ Add event"}</button>}
       </section>
 
       {showForm && canPublish && (
@@ -283,8 +280,7 @@ export default function EventsHub({ userId, canPublish = false }) {
       <section className="events-list-section">
         <div className="events-list-top">
           <div>
-            <span className="events-eyebrow">DISCOVER</span>
-            <h3>Explore opportunities</h3>
+            <span className="eyebrow">DISCOVER</span>
             <p>{filteredEvents.length} {filteredEvents.length === 1 ? "opportunity" : "opportunities"} shared with the community</p>
           </div>
           <input className="events-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search opportunities…" aria-label="Search opportunities" />
@@ -309,11 +305,16 @@ export default function EventsHub({ userId, canPublish = false }) {
             <button type="button" className="events-secondary-btn" onClick={loadEvents}>Try again</button>
           </div>
         ) : filteredEvents.length === 0 ? (
-          <div className="events-empty">
-            <span className="events-empty-mark">✳</span>
-            <h4>No opportunities yet</h4>
-            <p>When students share hackathons, workshops, competitions and campus events, they'll appear here.</p>
-          </div>
+          <EmptyState
+            icon={<CalendarIcon size={24} />}
+            title="No opportunities yet"
+            description="When students share hackathons, workshops, competitions and campus events, they'll appear here."
+            action={canPublish ? (
+              <button type="button" className="btn btn-primary" onClick={() => setShowForm(true)}>
+                Add the first event
+              </button>
+            ) : null}
+          />
         ) : (
           <div className="events-grid">
             {filteredEvents.map((item) => (
@@ -346,13 +347,25 @@ export default function EventsHub({ userId, canPublish = false }) {
                   {item.registration_url && (
                     <a className="events-register-link" href={item.registration_url} target="_blank" rel="noopener noreferrer">Register ↗</a>
                   )}
-                  <button type="button" className="events-secondary-btn" onClick={() => reportEvent(item.id)}>Report</button>
+                  <button type="button" className="events-secondary-btn" onClick={() => setReportingEventId(item.id)}>Report</button>
                 </div>
               </article>
             ))}
           </div>
         )}
       </section>
+
+      <ConfirmModal
+        open={Boolean(reportingEventId)}
+        title="Report event"
+        description="Tell the admin team why this event should be reviewed."
+        mode="prompt"
+        inputLabel="Reason"
+        inputPlaceholder="Describe the issue..."
+        confirmLabel="Submit report"
+        onCancel={() => setReportingEventId(null)}
+        onConfirm={submitEventReport}
+      />
     </div>
   );
 }
