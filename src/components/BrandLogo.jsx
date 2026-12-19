@@ -85,7 +85,17 @@ export function Avatar({ name, seed, avatarId, size = 46, radius = 12 }) {
 export function BrandLogo({ dark = true, showTagline = false }) {
   return (
     <div className={`ss-brand ${dark ? "ss-brand--dark" : ""}`} aria-label="Eluntra">
-      <svg className="ss-brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 5h8v14h14v8H5z" fill="currentColor"/><path d="M19 5h8v8h-8z" fill="currentColor"/></svg>
+<svg
+  className="ss-brand-mark"
+  viewBox="0 0 32 32"
+  aria-hidden="true"
+>
+  <rect x="1" y="1" width="30" height="30" rx="8" fill="#171719" />
+  <path
+    d="M22 8H13C10.8 8 9 9.8 9 12V20C9 22.2 10.8 24 13 24H22V20H14V18H21V14H14V12H22V8Z"
+    fill="#F2F2F2"
+  />
+</svg>
       <span className="ss-brand-text">
         <span className="ss-brand-name">ELUNTRA</span>
       </span>
