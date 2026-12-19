@@ -1,5 +1,4 @@
-import { EditIcon, MenuIcon } from "./Icons";
-import { PAGE_SUBTITLES } from "../data/appConfig";
+﻿import { EditIcon, MenuIcon } from "./Icons";
 
 export default function AppTopbar({
   activeSection,
@@ -22,9 +21,6 @@ export default function AppTopbar({
 
         <div className="topbar-title-group">
           <h1>{pageTitle}</h1>
-          <p className="topbar-subtitle">
-            {PAGE_SUBTITLES[activeSection] || PAGE_SUBTITLES.overview}
-          </p>
         </div>
       </div>
 
@@ -43,3 +39,4 @@ export default function AppTopbar({
     </header>
   );
 }
+

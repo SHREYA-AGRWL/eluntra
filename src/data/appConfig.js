@@ -1,4 +1,4 @@
-import {
+﻿import {
   CalendarIcon,
   CodeIcon,
   CompassIcon,
@@ -14,7 +14,6 @@ export const NAV_ITEMS = [
   { id: "overview", label: "Overview", shortLabel: "Home", icon: HomeIcon, group: "Overview", path: "/overview" },
   { id: "discover", label: "Students", shortLabel: "Students", icon: CompassIcon, restricted: true, group: "Find", path: "/students" },
   { id: "projects", label: "Projects", shortLabel: "Projects", icon: FolderIcon, restricted: true, group: "Build", path: "/projects" },
-  { id: "project-architect", label: "AI Project Architect", shortLabel: "AI Architect", icon: CodeIcon, restricted: true, group: "Build", path: "/architect" },
   { id: "showcase", label: "Showcase", shortLabel: "Showcase", icon: LayersIcon, restricted: true, group: "Build", path: "/showcase" },
   { id: "events", label: "Events", shortLabel: "Events", icon: CalendarIcon, restricted: true, group: "Find", path: "/events" },
   { id: "connections", label: "Connections", shortLabel: "Connections", icon: UsersIcon, restricted: true, group: "Talk", path: "/connections" },
@@ -36,7 +35,6 @@ export const PATH_TO_SECTION = {
   "/students": "discover",
   "/events": "events",
   "/projects": "projects",
-  "/architect": "project-architect",
   "/showcase": "showcase",
   "/connections": "connections",
   "/messages": "messages",
@@ -48,7 +46,6 @@ export const SECTION_TO_PATH = {
   discover: "/students",
   events: "/events",
   projects: "/projects",
-  "project-architect": "/architect",
   showcase: "/showcase",
   connections: "/connections",
   messages: "/messages",
@@ -155,3 +152,4 @@ export function mapProfileRow(data) {
     availability: data.availability || "Flexible",
   };
 }
+

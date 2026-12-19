@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+﻿import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import {
   ADMIN_NAV_ITEM,
@@ -24,7 +24,6 @@ const StudentsPage = lazy(() => import("./pages/StudentsPage"));
 const ConnectionsPage = lazy(() => import("./pages/ConnectionsPage"));
 const AdminPage = lazy(() => import("./pages/AdminPage"));
 const ProjectsHub = lazy(() => import("./components/ProjectsHub"));
-const ProjectArchitect = lazy(() => import("./components/ProjectArchitect"));
 const ShowcaseHub = lazy(() => import("./components/ShowcaseHub"));
 const EventsHub = lazy(() => import("./components/EventsHub"));
 const MessagesView = lazy(() => import("./components/MessagesView"));
@@ -198,7 +197,7 @@ export default function App() {
             <div className="card profile-loading-banner">Loading your profile...</div>
           )}
 
-          <Suspense fallback={<div className="page-loading" role="status">Loading…</div>}>
+          <Suspense fallback={<div className="page-loading" role="status">Loadingâ€¦</div>}>
             <Routes>
               <Route
                 path="/overview"
@@ -240,7 +239,6 @@ export default function App() {
                 path="/projects"
                 element={<ProjectsHub userId={userId} onDiscover={() => navigateTo("discover")} />}
               />
-              <Route path="/architect" element={<ProjectArchitect userId={userId} />} />
               <Route path="/showcase" element={<ShowcaseHub userId={userId} />} />
               <Route path="/events" element={<EventsHub userId={userId} canPublish />} />
               <Route
@@ -360,3 +358,4 @@ export default function App() {
     </div>
   );
 }
+
