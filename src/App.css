@@ -80,13 +80,14 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   flex-shrink: 0;
-  border-radius: 9px;
-  background: var(--surface);
+  border-radius: 10px;
+  background: linear-gradient(180deg, #27272d 0%, #151519 100%);
   color: var(--ink);
   border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-xs);
 }
 
 .ss-brand-text {
@@ -97,10 +98,22 @@
 .ss-brand-name {
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 1.15rem;
-  letter-spacing: -0.02em;
-  word-spacing: 0.04em;
+  font-size: 1.1875rem;
+  letter-spacing: -0.03em;
   color: var(--ink);
+}
+
+.ss-brand-name span {
+  color: var(--silver);
+  font-weight: 600;
+}
+
+.ss-brand--dark .ss-brand-name {
+  color: var(--ink);
+}
+
+.ss-brand--dark .ss-brand-name span {
+  color: var(--silver);
 }
 
 .ss-brand-sub {

@@ -88,9 +88,6 @@ export function BrandLogo({ dark = true, showTagline = false }) {
       <svg className="ss-brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 5h8v14h14v8H5z" fill="currentColor"/><path d="M19 5h8v8h-8z" fill="currentColor"/></svg>
       <span className="ss-brand-text">
         <span className="ss-brand-name">ELUNTRA</span>
-        {showTagline && (
-          <small className="ss-brand-sub">Different Minds. One Possibility.</small>
-        )}
       </span>
     </div>
   );
